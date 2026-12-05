@@ -694,7 +694,7 @@ function renderIngredient(row) {
     return `<div class="row"><button type="button" id="pack-${i}-${j}" aria-pressed="${row.units>0 && row.product===p}" onclick="selectPack(${i},${j})">${p.label} · ${p.grams}g × ${option.units} · ${option.c.toLocaleString()}원</button>${productLink(row.n,p)}</div>`;
   }).join('');
   return `<div class="product-options"><strong>${row.n}</strong>
-    <p>필요 ${row.u}g · 보유 ${row.h}g · 구매 ${row.units ? row.p+'g × '+row.units : '없음'} · 남음 ${row.l}g</p>
+    <p>필요 ${row.u}g (보유분 ${Math.min(row.h,row.u)}g + 구매분 ${Math.max(0,row.u-row.h)}g) · 보유 ${row.h}g · 구매 ${row.units ? row.p+'g × '+row.units : '없음'} · 남음 ${row.l}g</p>
     ${buttons}
     ${selectedPacks.has(row.n)?`<button onclick="selectPack(${i},null)">상품 자동 추천</button>`:''}
     <label class="pork-stock"><input id="reserve-${i}" type="checkbox" onchange="setReserve(${i},this.checked)" ${reserved?'checked':''}>남은 ${row.n} 비축</label>
@@ -730,7 +730,8 @@ function purchasePercent(grams, purchased) {
 
 function renderStats(e, showStockRate) {
   return `<div class="stats${showStockRate ? ' with-stock' : ''}">
-    <div class="stat"><small title="이번에 구매할 주재료 기준">소진율</small><b>${purchasePercent(e.usedFromPurchase,e.purchased)}</b></div>
+    <div class="stat"><small>구매 재료 예상 소진율</small><b>${purchasePercent(e.usedFromPurchase,e.purchased)}</b>
+      <small>${e.purchased ? `새로 살 ${e.purchased.toLocaleString()}g 중 ${e.usedFromPurchase.toLocaleString()}g 사용 예정` : '새로 살 주재료 없음'}</small></div>
     ${showStockRate ? `<div class="stat stock-rate" id="stock-rate"><small>비축률</small><b>${purchasePercent(e.reservedFromPurchase,e.purchased)}</b></div>` : ''}
     <div class="stat"><small>주재료 잔량</small><b>${e.left}g</b>${e.reserved ? `<small>비축 ${e.reserved}g 포함</small>` : ''}</div>
     <div class="stat"><small>총 예상 비용</small><b>${e.cost.toLocaleString()}원</b></div>
