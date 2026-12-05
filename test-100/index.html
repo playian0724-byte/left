@@ -34,6 +34,8 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .pack-comparison ul{list-style:none;margin:6px 0;padding:0}
 .pack-comparison li{border-top:1px solid #e5e1d8;padding:8px 0}
 .pack-comparison li small{display:block}
+.pack-tags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px}
+.pack-tag{display:inline-block;padding:2px 7px;border-radius:5px;background:#e9eee8;color:#314338;font-size:11px;line-height:1.4}
 .delivery-settings{margin-bottom:16px}
 .delivery-settings label{font-size:15px;font-weight:700;margin-top:0}
 .delivery-settings p{margin:6px 0 0}
@@ -1045,6 +1047,18 @@ function preparationNote(product){
   return '';
 }
 
+function comparisonTags(product){
+  if(!product.preparation) return '';
+  const pack=product.packGrams??product.grams;
+  const tags=product.preparation==='frozen' ? ['냉동'] : [
+    product.preparation==='peeled'?'손질':'비손질',
+    pack>=1000?'대용량':'소포장'
+  ];
+  if(product.delivery==='fresh') tags.push('로켓프레시');
+  if(product.delivery==='general') tags.push('일반배송');
+  return `<span class="pack-tags">${tags.map(tag=>`<span class="pack-tag">${tag}</span>`).join('')}</span>`;
+}
+
 function renderIngredient(row, resetComparisons) {
   const i=names.indexOf(row.n);
   const reserved=reservedNames.has(row.n);
@@ -1054,7 +1068,7 @@ function renderIngredient(row, resetComparisons) {
     if(row.units && index===active) return '';
     const option=purchaseRow(row.n,row.h,row.u,product.grams,product.price,1);
     return `<li class="row">
-      <span>${product.label}${deliveryLabel(product)} · ${packLabel(product,option.units)}<small>예상 ${option.c.toLocaleString()}원${shippingLabel(product)} · 조리 후 ${option.l}g 남음</small>${product.preparation?`<small>${preparationNote(product)}</small>`:''}</span>
+      <span>${comparisonTags(product)}${product.label}${product.preparation?'':deliveryLabel(product)} · ${packLabel(product,option.units)}<small>예상 ${option.c.toLocaleString()}원${shippingLabel(product)} · ${option.l}g 남음</small></span>
       <button type="button" aria-label="${product.label} ${product.packGrams??product.grams}g${deliveryLabel(product)} 선택" onclick="selectPack(${i},${index})">선택</button>
     </li>`;
   }).join('');
