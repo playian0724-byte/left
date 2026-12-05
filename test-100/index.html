@@ -781,6 +781,10 @@ function productPurchaseRow(name,held,used,product,minUnits=0){
   return {...row,product,shipping,c:row.c+(shipping??0)};
 }
 
+function compareFresh(a,b){
+  return membership==='wow' ? Number(b.delivery==='fresh')-Number(a.delivery==='fresh') : 0;
+}
+
 function choosePack(item, used, selection) {
   const rowFor=(product,minUnits=0)=>productPurchaseRow(item.n,item.h,used,product,minUnits);
   if(selection) return rowFor(selection,1);
@@ -788,7 +792,7 @@ function choosePack(item, used, selection) {
   const candidates=item.products.filter(product=>product.preparation!=='frozen');
   return (candidates.length?candidates:item.products).map(product=>rowFor(product)).reduce((best,row)=>{
     const order=mode==='cost' ? row.c-best.c || row.l-best.l : row.l-best.l || row.c-best.c;
-    return order<0 ? row : best;
+    return (order || compareFresh(row.product,best.product))<0 ? row : best;
   });
 }
 function evaluate(ids, reserves=reservedNames, selections=selectedPacks) {
@@ -1080,7 +1084,9 @@ function renderIngredient(row, resetComparisons) {
   const reserved=reservedNames.has(row.n);
   const manual=selectedPacks.has(row.n);
   const active=cfg[i].products.indexOf(row.product);
-  const alternatives=cfg[i].products.map((product,index)=>{
+  const orderedProducts=cfg[i].products.map((product,index)=>({product,index}))
+    .sort((a,b)=>compareFresh(a.product,b.product));
+  const alternatives=orderedProducts.map(({product,index})=>{
     if(row.units && index===active) return '';
     const option=productPurchaseRow(row.n,row.h,row.u,product,1);
     return `<li class="row${product.preparation?' pack-option':''}">
