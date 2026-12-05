@@ -59,7 +59,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
   <option value="wow">와우 회원이에요</option>
 </select>
 <p id="delivery-help" class="muted">회원 여부에 맞춰 장보기 상품을 추천해요.</p>
-</section><section><h2>무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">장보기 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>최적의 식단 찾기</button><p class="muted">기본 재료는 식단을 만든 뒤 장보기 목록에서 확인할 수 있어요.</p></section><div id="result" aria-live="polite"></div><section><h2>레시피 100개</h2><div id="library"></div></section><p class="muted">예상 비용은 상품 참고가와 확인된 양파 배송비로 계산해요. 실제 배송비와 합배송은 쿠팡에서 확인해 주세요. 검색 링크는 선택한 규격의 상품을 직접 확인해 주세요. 소진율과 비축률은 이번에 구매할 주재료 무게를 기준으로 계산해요. 집에 있는 재료부터 사용해요. 추가한 70개 레시피의 분량과 조리 시간은 테스트용 초안입니다.</p></main><script>
+</section><section><h2>무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">장보기 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>최적의 식단 찾기</button><p class="muted">기본 재료는 식단을 만든 뒤 장보기 목록에서 확인할 수 있어요.</p></section><div id="result" aria-live="polite"></div><section><h2>레시피 100개</h2><div id="library"></div></section><p class="muted">예상 비용은 상품 참고가와 확인된 주재료 배송비로 계산해요. 실제 배송비와 합배송은 쿠팡에서 확인해 주세요. 검색 링크는 선택한 규격의 상품을 직접 확인해 주세요. 소진율과 비축률은 이번에 구매할 주재료 무게를 기준으로 계산해요. 집에 있는 재료부터 사용해요. 추가한 70개 레시피의 분량과 조리 시간은 테스트용 초안입니다.</p></main><script>
 const DB={"schema_version":"0.1","notes":["All quantities in grams, raw edible portion unless canned tuna is drained. Egg 50g per egg without shell. Water in grams. Rice and pasta dry weights.","Pantry is a provisional classification; availability must be checked. Canned tuna is tracked as an opened package.","Prototype estimates, not kitchen-tested; no live product or package data. Pork means sliced pork, not interchangeable with minced pork by default.","Test dataset: 30 original recipes and 70 uncooked draft recipes with estimated quantities and times. Pantry ingredients are excluded from purchase cost and leftover scoring."],"recipes":[{"id":"R001","name":"김치찌개","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"돼지고기","grams":100},{"ingredient":"두부","grams":100},{"ingredient":"김치","grams":150},{"ingredient":"양파","grams":50},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"고춧가루","grams":5},{"ingredient":"국간장","grams":5},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":350}],"method":"돼지고기와 김치를 볶고 물과 나머지 재료를 넣어 끓인다."},{"id":"R002","name":"제육볶음","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":150},{"ingredient":"양파","grams":80},{"ingredient":"대파","grams":30},{"ingredient":"양배추","grams":70}],"pantry":[{"ingredient":"고추장","grams":20},{"ingredient":"간장","grams":10},{"ingredient":"설탕","grams":5},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":5}],"method":"돼지고기를 양념에 버무려 채소와 볶는다."},{"id":"R003","name":"두부조림","servings":1,"minutes":15,"type":"side","ingredients":[{"ingredient":"두부","grams":200},{"ingredient":"양파","grams":50},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"간장","grams":15},{"ingredient":"고춧가루","grams":4},{"ingredient":"설탕","grams":4},{"ingredient":"식용유","grams":5},{"ingredient":"물","grams":60}],"method":"두부를 굽고 채소와 양념을 넣어 조린다."},{"id":"R004","name":"된장찌개","servings":1,"minutes":20,"type":"soup","ingredients":[{"ingredient":"두부","grams":100},{"ingredient":"애호박","grams":80},{"ingredient":"양파","grams":50},{"ingredient":"감자","grams":80},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"된장","grams":25},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":350}],"method":"감자부터 끓이고 된장과 나머지 재료를 넣는다."},{"id":"R005","name":"마파두부","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"두부","grams":200},{"ingredient":"다진돼지고기","grams":80},{"ingredient":"대파","grams":20},{"ingredient":"양파","grams":50}],"pantry":[{"ingredient":"두반장","grams":15},{"ingredient":"간장","grams":5},{"ingredient":"다진마늘","grams":5},{"ingredient":"전분","grams":5},{"ingredient":"식용유","grams":5},{"ingredient":"물","grams":100}],"method":"고기와 채소를 볶고 두반장과 두부를 넣어 끓인 뒤 전분으로 농도를 맞춘다."},{"id":"R006","name":"돼지고기 덮밥","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":120},{"ingredient":"양파","grams":100},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"간장","grams":15},{"ingredient":"설탕","grams":5},{"ingredient":"미림","grams":10},{"ingredient":"식용유","grams":5}],"method":"고기와 양파를 양념에 볶아 지은 밥 위에 올린다."},{"id":"R007","name":"김치볶음밥","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"김치","grams":100},{"ingredient":"달걀","grams":50},{"ingredient":"대파","grams":20},{"ingredient":"베이컨","grams":40}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"식용유","grams":8},{"ingredient":"간장","grams":5}],"method":"베이컨과 김치, 대파를 볶고 밥을 넣어 볶은 뒤 달걀을 익혀 올린다."},{"id":"R008","name":"참치김치찌개","servings":1,"minutes":20,"type":"soup","ingredients":[{"ingredient":"김치","grams":150},{"ingredient":"두부","grams":100},{"ingredient":"참치통조림","grams":80},{"ingredient":"양파","grams":50},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"고춧가루","grams":5},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":350}],"method":"김치와 양파를 끓이고 참치와 두부, 대파를 넣는다."},{"id":"R009","name":"순두부찌개","servings":1,"minutes":20,"type":"soup","ingredients":[{"ingredient":"순두부","grams":350},{"ingredient":"달걀","grams":50},{"ingredient":"다진돼지고기","grams":60},{"ingredient":"대파","grams":20},{"ingredient":"양파","grams":40}],"pantry":[{"ingredient":"고춧가루","grams":8},{"ingredient":"국간장","grams":10},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":5},{"ingredient":"물","grams":200}],"method":"고기와 고춧가루를 볶고 물과 순두부를 넣어 끓인 뒤 달걀을 익힌다."},{"id":"R010","name":"카레라이스","servings":1,"minutes":30,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":100},{"ingredient":"감자","grams":120},{"ingredient":"당근","grams":50},{"ingredient":"양파","grams":100}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"카레가루","grams":30},{"ingredient":"식용유","grams":5},{"ingredient":"물","grams":250}],"method":"고기와 채소를 볶아 물에 익히고 카레가루를 풀어 밥에 곁들인다."},{"id":"R011","name":"감자채볶음","servings":1,"minutes":15,"type":"side","ingredients":[{"ingredient":"감자","grams":180},{"ingredient":"양파","grams":50},{"ingredient":"당근","grams":30}],"pantry":[{"ingredient":"식용유","grams":8},{"ingredient":"소금","grams":1}],"method":"채 썬 재료를 감자가 익을 때까지 볶는다."},{"id":"R012","name":"감자달걀국","servings":1,"minutes":20,"type":"soup","ingredients":[{"ingredient":"감자","grams":120},{"ingredient":"달걀","grams":50},{"ingredient":"양파","grams":50},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"국간장","grams":8},{"ingredient":"다진마늘","grams":3},{"ingredient":"물","grams":350}],"method":"감자와 양파를 끓이고 달걀물을 풀어 익힌다."},{"id":"R013","name":"달걀볶음밥","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"달걀","grams":100},{"ingredient":"대파","grams":30},{"ingredient":"당근","grams":40},{"ingredient":"양파","grams":50}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"간장","grams":8},{"ingredient":"식용유","grams":8}],"method":"달걀과 채소를 볶고 지은 밥을 넣는다."},{"id":"R014","name":"오야코동","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":120},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":100},{"ingredient":"대파","grams":10}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"간장","grams":15},{"ingredient":"미림","grams":15},{"ingredient":"설탕","grams":5},{"ingredient":"물","grams":80}],"method":"닭과 양파를 양념 국물에 익히고 달걀을 넣어 충분히 익힌 뒤 밥에 올린다."},{"id":"R015","name":"닭갈비","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":150},{"ingredient":"양배추","grams":120},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":20},{"ingredient":"당근","grams":30}],"pantry":[{"ingredient":"고추장","grams":20},{"ingredient":"간장","grams":10},{"ingredient":"고춧가루","grams":5},{"ingredient":"설탕","grams":5},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":5}],"method":"닭과 채소를 양념에 버무려 닭이 완전히 익도록 볶는다."},{"id":"R016","name":"닭간장조림","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":150},{"ingredient":"감자","grams":100},{"ingredient":"양파","grams":70},{"ingredient":"당근","grams":40}],"pantry":[{"ingredient":"간장","grams":20},{"ingredient":"설탕","grams":8},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":150}],"method":"닭과 채소를 양념 국물에 넣고 완전히 익도록 조린다."},{"id":"R017","name":"양배추 달걀전","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"양배추","grams":150},{"ingredient":"달걀","grams":100},{"ingredient":"당근","grams":30},{"ingredient":"대파","grams":15}],"pantry":[{"ingredient":"밀가루","grams":20},{"ingredient":"소금","grams":1},{"ingredient":"식용유","grams":8}],"method":"채소와 달걀, 밀가루를 섞어 앞뒤로 익힌다."},{"id":"R018","name":"양배추 베이컨볶음","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"양배추","grams":180},{"ingredient":"베이컨","grams":60},{"ingredient":"양파","grams":50}],"pantry":[{"ingredient":"간장","grams":8},{"ingredient":"식용유","grams":5},{"ingredient":"후추","grams":1}],"method":"베이컨과 채소를 볶고 간한다."},{"id":"R019","name":"숙주 돼지고기볶음","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"숙주","grams":150},{"ingredient":"돼지고기","grams":120},{"ingredient":"대파","grams":20},{"ingredient":"양파","grams":50}],"pantry":[{"ingredient":"간장","grams":12},{"ingredient":"굴소스","grams":8},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":5}],"method":"돼지고기를 완전히 익히고 채소를 넣어 볶는다."},{"id":"R020","name":"숙주 달걀덮밥","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"숙주","grams":150},{"ingredient":"달걀","grams":100},{"ingredient":"대파","grams":20},{"ingredient":"당근","grams":30}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"간장","grams":10},{"ingredient":"식용유","grams":5}],"method":"달걀과 채소를 충분히 익혀 밥에 올린다."},{"id":"R021","name":"애호박볶음","servings":1,"minutes":15,"type":"side","ingredients":[{"ingredient":"애호박","grams":180},{"ingredient":"양파","grams":50},{"ingredient":"대파","grams":10}],"pantry":[{"ingredient":"다진마늘","grams":3},{"ingredient":"소금","grams":1},{"ingredient":"식용유","grams":5}],"method":"채소를 썰어 볶고 간한다."},{"id":"R022","name":"애호박전","servings":1,"minutes":15,"type":"side","ingredients":[{"ingredient":"애호박","grams":180},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밀가루","grams":20},{"ingredient":"소금","grams":1},{"ingredient":"식용유","grams":8}],"method":"애호박에 밀가루와 달걀을 묻혀 익힌다."},{"id":"R023","name":"버섯 크림파스타","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"양송이버섯","grams":100},{"ingredient":"베이컨","grams":60},{"ingredient":"양파","grams":50},{"ingredient":"생크림","grams":120}],"pantry":[{"ingredient":"건파스타","grams":100},{"ingredient":"식용유","grams":5},{"ingredient":"소금","grams":1},{"ingredient":"후추","grams":1}],"method":"면을 삶고 볶은 재료와 생크림을 섞어 끓인다."},{"id":"R024","name":"버섯 크림리조또","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"양송이버섯","grams":100},{"ingredient":"양파","grams":50},{"ingredient":"생크림","grams":80},{"ingredient":"베이컨","grams":40}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"식용유","grams":5},{"ingredient":"물","grams":250},{"ingredient":"소금","grams":1}],"method":"재료와 쌀을 볶고 물을 조금씩 넣어 익힌 후 생크림을 섞는다."},{"id":"R025","name":"버섯 오믈렛","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"양송이버섯","grams":80},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":40},{"ingredient":"베이컨","grams":40}],"pantry":[{"ingredient":"식용유","grams":5},{"ingredient":"소금","grams":1}],"method":"속재료를 볶고 달걀로 감싸 충분히 익힌다."},{"id":"R026","name":"토마토 달걀볶음","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"토마토","grams":200},{"ingredient":"달걀","grams":100},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"식용유","grams":8},{"ingredient":"소금","grams":1},{"ingredient":"설탕","grams":3}],"method":"달걀을 익혀 덜어두고 토마토를 볶은 뒤 합친다."},{"id":"R027","name":"토마토 닭고기 파스타","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"토마토","grams":200},{"ingredient":"닭다리살","grams":120},{"ingredient":"양파","grams":60}],"pantry":[{"ingredient":"건파스타","grams":100},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":8},{"ingredient":"소금","grams":2}],"method":"닭을 완전히 익히고 토마토와 양파를 끓여 삶은 면과 섞는다."},{"id":"R028","name":"참치마요 덮밥","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"참치통조림","grams":80},{"ingredient":"달걀","grams":50},{"ingredient":"양파","grams":50}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"마요네즈","grams":20},{"ingredient":"간장","grams":5},{"ingredient":"식용유","grams":5}],"method":"달걀과 양파를 익혀 밥에 올리고 참치와 마요네즈를 곁들인다."},{"id":"R029","name":"두부 달걀덮밥","servings":1,"minutes":15,"type":"main","ingredients":[{"ingredient":"두부","grams":150},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":60},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"쌀","grams":90},{"ingredient":"간장","grams":15},{"ingredient":"미림","grams":10},{"ingredient":"식용유","grams":5},{"ingredient":"물","grams":50}],"method":"두부와 양파를 양념에 익히고 달걀을 충분히 익혀 밥에 올린다."},{"id":"R030","name":"돼지고기 김치볶음","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":120},{"ingredient":"김치","grams":150},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"고춧가루","grams":4},{"ingredient":"설탕","grams":5},{"ingredient":"식용유","grams":5},{"ingredient":"다진마늘","grams":5}],"method":"고기를 완전히 익히고 김치와 채소를 함께 볶는다."},{"id":"R031","name":"양파달걀덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"양파","grams":150},{"ingredient":"달걀","grams":100},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"설탕","grams":3},{"ingredient":"식용유","grams":5}],"method":"양파와 대파를 볶고 간장과 설탕으로 간한다. 달걀을 넣어 익혀 밥에 얹는다."},{"id":"R032","name":"감자달걀덮밥","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"감자","grams":180},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":15}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":10},{"ingredient":"식용유","grams":8}],"method":"감자를 작게 썰어 익히고 양파와 대파를 볶는다. 달걀을 넣어 익힌 뒤 밥에 얹는다."},{"id":"R033","name":"당근달걀덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"당근","grams":120},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":60},{"ingredient":"대파","grams":15}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":10},{"ingredient":"참기름","grams":4},{"ingredient":"식용유","grams":5}],"method":"당근과 양파를 채 썰어 볶는다. 달걀을 넣어 익힌 뒤 간장과 참기름으로 간해 밥 위에 얹는다."},{"id":"R034","name":"대파 달걀말이 정식","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"대파","grams":40},{"ingredient":"달걀","grams":150},{"ingredient":"당근","grams":40},{"ingredient":"양파","grams":30}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"소금","grams":2},{"ingredient":"식용유","grams":6}],"method":"채소를 잘게 썰어 푼 달걀에 섞는다. 팬에 얇게 부어 여러 번 말아 속까지 익히고 밥을 곁들인다."},{"id":"R035","name":"양파달걀 카레밥","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"양파","grams":180},{"ingredient":"달걀","grams":100},{"ingredient":"당근","grams":60}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"카레가루","grams":15},{"ingredient":"물","grams":180},{"ingredient":"식용유","grams":5}],"method":"양파와 당근을 볶아 물과 카레가루를 넣고 끓인다. 부드럽게 익힌 달걀을 밥 위에 올리고 카레를 붓는다."},{"id":"R036","name":"대파달걀 토스트","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"대파","grams":35},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":60}],"pantry":[{"ingredient":"식빵","grams":80},{"ingredient":"식용유","grams":6},{"ingredient":"소금","grams":1}],"method":"대파와 양파를 다져 달걀과 부친다. 구운 식빵 사이에 끼운다."},{"id":"R037","name":"감자양파 오믈렛","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"감자","grams":200},{"ingredient":"양파","grams":100},{"ingredient":"달걀","grams":150}],"pantry":[{"ingredient":"식용유","grams":10},{"ingredient":"소금","grams":2}],"method":"감자를 얇게 썰어 양파와 따로 충분히 볶은 뒤 달걀과 섞어 팬에서 앞뒤로 익힌다."},{"id":"R038","name":"당근양배추 길거리토스트","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"당근","grams":60},{"ingredient":"양배추","grams":120},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":35}],"pantry":[{"ingredient":"식빵","grams":80},{"ingredient":"식용유","grams":6},{"ingredient":"설탕","grams":4},{"ingredient":"케첩","grams":12}],"method":"채 썬 채소를 달걀에 섞어 부친다. 설탕과 케첩을 더해 구운 식빵 사이에 넣는다."},{"id":"R039","name":"감자베이컨 달걀팬구이","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"감자","grams":220},{"ingredient":"베이컨","grams":65},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":70}],"pantry":[{"ingredient":"식용유","grams":5},{"ingredient":"후추","grams":1}],"method":"감자를 작게 썰어 익히고 베이컨과 양파를 볶는다. 달걀을 깨 넣고 뚜껑을 덮어 익힌다."},{"id":"R040","name":"당근대파 달걀국밥","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"당근","grams":80},{"ingredient":"대파","grams":30},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":45}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"국간장","grams":8},{"ingredient":"물","grams":350},{"ingredient":"다진마늘","grams":4}],"method":"당근과 양파를 물에 끓여 익힌다. 푼 달걀과 대파를 넣어 익히고 밥을 말아 낸다."},{"id":"R041","name":"돼지고기 소보로덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":130},{"ingredient":"양파","grams":100},{"ingredient":"달걀","grams":50},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"설탕","grams":5},{"ingredient":"다진마늘","grams":4},{"ingredient":"식용유","grams":5}],"method":"다진 고기와 채소를 간장 양념에 볶아 고기를 익힌다. 따로 익힌 스크램블과 함께 밥에 얹는다."},{"id":"R042","name":"돼지고기 두부달걀볶음덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":110},{"ingredient":"두부","grams":150},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":100},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":5}],"method":"고기와 양파를 볶아 익히고 두부를 넣어 볶는다. 달걀을 넣어 익힌 뒤 대파를 섞어 밥에 얹는다."},{"id":"R043","name":"고추장 소보로 볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":100},{"ingredient":"당근","grams":70},{"ingredient":"양파","grams":80},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":15},{"ingredient":"간장","grams":5},{"ingredient":"식용유","grams":6}],"method":"고기와 잘게 썬 채소를 볶아 고기를 익힌다. 밥과 고추장을 넣어 고루 볶는다."},{"id":"R044","name":"다진 돼지고기 토마토파스타","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":120},{"ingredient":"토마토","grams":160},{"ingredient":"양파","grams":90},{"ingredient":"양송이버섯","grams":75}],"pantry":[{"ingredient":"건파스타","grams":85},{"ingredient":"식용유","grams":8},{"ingredient":"다진마늘","grams":6},{"ingredient":"소금","grams":2}],"method":"고기와 양파, 버섯을 볶고 토마토를 넣어 끓인다. 삶은 면을 소스에 버무린다."},{"id":"R045","name":"돼지고기 미트볼 감자조림","servings":1,"minutes":30,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":140},{"ingredient":"감자","grams":180},{"ingredient":"양파","grams":70},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"전분","grams":8},{"ingredient":"간장","grams":15},{"ingredient":"설탕","grams":6},{"ingredient":"물","grams":160}],"method":"고기와 달걀, 전분을 섞어 작은 완자를 빚는다. 감자와 양파, 양념과 함께 완자의 속까지 익힌다."},{"id":"R046","name":"다진 돼지고기 김치덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":120},{"ingredient":"김치","grams":130},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":8},{"ingredient":"설탕","grams":4},{"ingredient":"식용유","grams":5}],"method":"고기를 볶아 익히고 김치와 양파, 양념을 넣어 볶는다. 대파를 넣고 밥에 얹는다."},{"id":"R047","name":"다진 돼지고기 양배추덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":120},{"ingredient":"양배추","grams":160},{"ingredient":"양파","grams":70},{"ingredient":"당근","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"굴소스","grams":10},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":6}],"method":"고기를 먼저 볶아 익힌 후 채 썬 채소와 굴소스를 넣어 볶고 밥에 얹는다."},{"id":"R048","name":"다진 돼지고기 감자카레","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":100},{"ingredient":"감자","grams":160},{"ingredient":"당근","grams":85},{"ingredient":"양파","grams":110}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"카레가루","grams":18},{"ingredient":"물","grams":260},{"ingredient":"식용유","grams":6}],"method":"고기와 채소를 볶고 물을 부어 감자가 부드러워질 때까지 끓인다. 카레가루를 풀어 밥에 곁들인다."},{"id":"R049","name":"돼지고기 숙주 볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"다진돼지고기","grams":100},{"ingredient":"숙주","grams":140},{"ingredient":"당근","grams":50},{"ingredient":"대파","grams":30},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"식용유","grams":7}],"method":"고기와 당근을 충분히 볶은 뒤 달걀과 밥을 넣어 볶는다. 숙주와 대파를 넣어 숨이 죽을 때까지 볶는다."},{"id":"R050","name":"애호박 돼지고기 짜글이","servings":1,"minutes":30,"type":"soup","ingredients":[{"ingredient":"다진돼지고기","grams":120},{"ingredient":"애호박","grams":150},{"ingredient":"양파","grams":90},{"ingredient":"대파","grams":25},{"ingredient":"두부","grams":100}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":18},{"ingredient":"간장","grams":7},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":200}],"method":"고기와 양파를 볶아 물과 양념을 넣는다. 애호박과 두부를 넣어 고기와 채소가 익을 때까지 끓인다."},{"id":"R051","name":"애호박달걀덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"애호박","grams":160},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":80},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":10},{"ingredient":"식용유","grams":6}],"method":"애호박과 양파를 얇게 썰어 볶는다. 달걀을 넣어 익히고 간장과 대파를 더해 밥에 얹는다."},{"id":"R052","name":"애호박 두부 된장덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"애호박","grams":150},{"ingredient":"두부","grams":170},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"된장","grams":15},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":60},{"ingredient":"식용유","grams":6}],"method":"두부를 굽고 애호박과 양파를 볶는다. 된장을 푼 물을 넣어 자작하게 졸여 밥에 얹는다."},{"id":"R053","name":"애호박 달걀 국수","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"애호박","grams":150},{"ingredient":"달걀","grams":50},{"ingredient":"양파","grams":60},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"소면","grams":90},{"ingredient":"국간장","grams":10},{"ingredient":"물","grams":400},{"ingredient":"다진마늘","grams":4}],"method":"애호박과 양파를 넣은 국물에 달걀과 대파를 넣어 익힌다. 따로 삶은 소면을 그릇에 담고 국물을 붓는다."},{"id":"R054","name":"애호박 감자 된장국밥","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"애호박","grams":130},{"ingredient":"감자","grams":160},{"ingredient":"양파","grams":70},{"ingredient":"두부","grams":120},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"된장","grams":18},{"ingredient":"물","grams":380},{"ingredient":"다진마늘","grams":4}],"method":"감자와 양파부터 된장 국물에 끓인다. 애호박, 두부, 대파를 넣어 익히고 밥을 곁들인다."},{"id":"R055","name":"두부 김치덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"두부","grams":180},{"ingredient":"김치","grams":140},{"ingredient":"양파","grams":80},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":8},{"ingredient":"설탕","grams":4},{"ingredient":"식용유","grams":7}],"method":"물기를 뺀 두부를 구워 낸다. 김치와 양파를 볶아 두부와 함께 밥에 얹는다."},{"id":"R056","name":"두부 당근 볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"두부","grams":160},{"ingredient":"당근","grams":90},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":25},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"식용유","grams":7}],"method":"두부를 으깨 수분을 날려 볶고 채소와 달걀을 더한다. 밥과 간장을 넣고 볶는다."},{"id":"R057","name":"두부 양송이 간장덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"두부","grams":170},{"ingredient":"양송이버섯","grams":120},{"ingredient":"양파","grams":90},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":13},{"ingredient":"설탕","grams":4},{"ingredient":"식용유","grams":6}],"method":"두부를 구워 두고 버섯과 양파를 볶는다. 간장 양념으로 함께 졸여 밥에 얹는다."},{"id":"R058","name":"순두부 달걀덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"순두부","grams":220},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":80},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"물","grams":70},{"ingredient":"전분","grams":4}],"method":"양파를 간장과 물에 끓이고 순두부를 넣는다. 전분으로 농도를 잡고 달걀을 넣어 익힌다."},{"id":"R059","name":"순두부 김치국밥","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"순두부","grams":220},{"ingredient":"김치","grams":130},{"ingredient":"달걀","grams":50},{"ingredient":"양파","grams":65},{"ingredient":"대파","grams":30}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"국간장","grams":8},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":350}],"method":"김치와 양파를 끓인 뒤 순두부와 달걀을 넣어 익힌다. 대파를 넣고 밥을 곁들인다."},{"id":"R060","name":"애호박 참치 비빔밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"애호박","grams":150},{"ingredient":"참치통조림","grams":80},{"ingredient":"당근","grams":60},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":14},{"ingredient":"참기름","grams":5},{"ingredient":"식용유","grams":5}],"method":"채 썬 애호박과 당근을 각각 볶고 달걀을 익힌다. 참치와 채소를 밥에 얹어 양념과 비빈다."},{"id":"R061","name":"닭감자 간장조림","servings":1,"minutes":30,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":130},{"ingredient":"감자","grams":200},{"ingredient":"양파","grams":90},{"ingredient":"당근","grams":70},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":16},{"ingredient":"설탕","grams":7},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":180}],"method":"닭을 볶은 뒤 감자와 채소, 양념을 넣고 닭과 감자가 속까지 익도록 졸인다."},{"id":"R062","name":"닭고기 채소 카레","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":120},{"ingredient":"감자","grams":160},{"ingredient":"당근","grams":90},{"ingredient":"양파","grams":120}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"카레가루","grams":18},{"ingredient":"물","grams":250},{"ingredient":"식용유","grams":6}],"method":"닭과 채소를 볶고 물을 부어 감자와 닭을 익힌다. 카레가루를 풀어 밥에 곁들인다."},{"id":"R063","name":"닭고기 양배추 볶음우동","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":120},{"ingredient":"양배추","grams":140},{"ingredient":"당근","grams":60},{"ingredient":"양파","grams":70}],"pantry":[{"ingredient":"우동면","grams":180},{"ingredient":"굴소스","grams":12},{"ingredient":"간장","grams":6},{"ingredient":"식용유","grams":6}],"method":"닭과 채소를 볶아 닭을 익힌다. 우동면과 양념을 넣고 같이 볶는다."},{"id":"R064","name":"닭토마토 스튜","servings":1,"minutes":30,"type":"soup","ingredients":[{"ingredient":"닭다리살","grams":130},{"ingredient":"토마토","grams":190},{"ingredient":"양파","grams":90},{"ingredient":"감자","grams":120}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"다진마늘","grams":6},{"ingredient":"소금","grams":2},{"ingredient":"물","grams":200},{"ingredient":"식용유","grams":6}],"method":"닭과 양파를 볶고 토마토, 감자, 물을 넣어 닭과 감자가 속까지 익게 끓인다."},{"id":"R065","name":"닭고기 당근 볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":100},{"ingredient":"당근","grams":85},{"ingredient":"달걀","grams":50},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"식용유","grams":6}],"method":"닭과 채소를 잘게 썰어 볶아 닭을 익힌다. 달걀과 밥, 간장을 넣어 볶는다."},{"id":"R066","name":"닭고기 버섯 간장덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":125},{"ingredient":"양송이버섯","grams":100},{"ingredient":"양파","grams":90},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":15},{"ingredient":"설탕","grams":5},{"ingredient":"물","grams":50},{"ingredient":"식용유","grams":6}],"method":"닭과 양파를 볶아 익힌 후 버섯과 간장 양념을 넣고 자작하게 졸여 밥에 얹는다."},{"id":"R067","name":"닭개장풍 국밥","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"닭다리살","grams":140},{"ingredient":"숙주","grams":120},{"ingredient":"대파","grams":45},{"ingredient":"양파","grams":65},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고춧가루","grams":8},{"ingredient":"국간장","grams":10},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":400}],"method":"닭과 양파를 삶아 닭을 익힌다. 닭을 잘게 찢어 국물에 넣고 숙주, 대파, 양념과 달걀을 넣어 끓인다."},{"id":"R068","name":"닭고기 두부 전골밥","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"닭다리살","grams":110},{"ingredient":"두부","grams":150},{"ingredient":"양배추","grams":110},{"ingredient":"대파","grams":30},{"ingredient":"양파","grams":75}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"국간장","grams":12},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":380}],"method":"닭과 양파를 끓여 닭을 익히고 두부, 양배추, 대파를 더해 한소끔 끓여 밥과 낸다."},{"id":"R069","name":"닭고기 감자 크림그라탱","servings":1,"minutes":30,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":110},{"ingredient":"감자","grams":170},{"ingredient":"생크림","grams":90},{"ingredient":"양파","grams":80},{"ingredient":"양송이버섯","grams":60}],"pantry":[{"ingredient":"피자치즈","grams":35},{"ingredient":"소금","grams":2},{"ingredient":"식용유","grams":6}],"method":"감자는 익혀 썰고 닭과 채소를 팬에서 볶아 닭을 익힌다. 생크림과 치즈를 더해 윗면이 노릇하게 굽는다."},{"id":"R070","name":"닭고기 애호박 비빔밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"닭다리살","grams":110},{"ingredient":"애호박","grams":150},{"ingredient":"당근","grams":70},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":15},{"ingredient":"참기름","grams":5},{"ingredient":"식용유","grams":6}],"method":"닭을 팬에서 익히고 애호박과 당근을 따로 볶는다. 익힌 달걀과 함께 밥에 얹어 비빈다."},{"id":"R071","name":"돼지고기 숙주 볶음우동","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":100},{"ingredient":"숙주","grams":140},{"ingredient":"양배추","grams":110},{"ingredient":"당근","grams":60},{"ingredient":"양파","grams":70}],"pantry":[{"ingredient":"우동면","grams":180},{"ingredient":"간장","grams":10},{"ingredient":"굴소스","grams":10},{"ingredient":"식용유","grams":6}],"method":"돼지고기와 채소를 볶아 고기를 익힌 뒤 데친 우동면과 양념을 넣어 볶는다."},{"id":"R072","name":"돼지고기 감자 짜글이","servings":1,"minutes":30,"type":"soup","ingredients":[{"ingredient":"돼지고기","grams":110},{"ingredient":"감자","grams":220},{"ingredient":"양파","grams":85},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":18},{"ingredient":"간장","grams":9},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":260}],"method":"감자와 고기, 채소에 양념과 물을 넣고 감자가 부드럽고 고기가 속까지 익게 졸인다."},{"id":"R073","name":"돼지고기 양배추 된장국밥","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"돼지고기","grams":100},{"ingredient":"양배추","grams":160},{"ingredient":"두부","grams":100},{"ingredient":"양파","grams":70},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"된장","grams":18},{"ingredient":"다진마늘","grams":4},{"ingredient":"물","grams":380}],"method":"양파와 고기를 볶다가 물에 된장을 푼다. 양배추와 두부를 넣어 고기와 채소가 익게 끓인다."},{"id":"R074","name":"돼지고기 김치 우동","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":100},{"ingredient":"김치","grams":130},{"ingredient":"양파","grams":75},{"ingredient":"대파","grams":30}],"pantry":[{"ingredient":"우동면","grams":180},{"ingredient":"국간장","grams":8},{"ingredient":"물","grams":420},{"ingredient":"다진마늘","grams":5}],"method":"돼지고기와 김치를 볶고 물과 양파를 넣어 고기를 익힌다. 우동면과 대파를 넣어 끓인다."},{"id":"R075","name":"돼지고기 당근 간장볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":100},{"ingredient":"당근","grams":85},{"ingredient":"양파","grams":80},{"ingredient":"달걀","grams":50},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":13},{"ingredient":"식용유","grams":6}],"method":"고기와 채소를 작게 썰어 고기가 익을 때까지 볶고 달걀과 밥을 더해 간장으로 간한다."},{"id":"R076","name":"돼지고기 애호박 고추장덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":120},{"ingredient":"애호박","grams":140},{"ingredient":"양파","grams":80},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":15},{"ingredient":"간장","grams":7},{"ingredient":"설탕","grams":5},{"ingredient":"식용유","grams":5}],"method":"고기와 채소를 볶은 뒤 양념을 넣어 고기가 익고 물기가 줄 때까지 볶아 밥에 얹는다."},{"id":"R077","name":"돼지고기 양송이 카레","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"돼지고기","grams":120},{"ingredient":"양송이버섯","grams":100},{"ingredient":"감자","grams":140},{"ingredient":"양파","grams":100}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"카레가루","grams":18},{"ingredient":"물","grams":250},{"ingredient":"식용유","grams":6}],"method":"고기와 채소를 볶고 물을 부어 감자와 고기를 익힌다. 카레가루를 풀어 밥에 낸다."},{"id":"R078","name":"숙주 당근 달걀볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"숙주","grams":150},{"ingredient":"당근","grams":80},{"ingredient":"달걀","grams":100},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":11},{"ingredient":"식용유","grams":7}],"method":"당근과 대파, 달걀을 볶고 밥과 숙주를 더해 숙주가 익도록 볶는다."},{"id":"R079","name":"숙주 두부 비빔밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"숙주","grams":140},{"ingredient":"두부","grams":150},{"ingredient":"당근","grams":70},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":14},{"ingredient":"참기름","grams":5},{"ingredient":"식용유","grams":6}],"method":"숙주와 당근을 익히고 두부를 구운 뒤 익힌 달걀과 함께 밥에 올려 양념에 비빈다."},{"id":"R080","name":"베이컨 양배추 오코노미야키","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"베이컨","grams":70},{"ingredient":"양배추","grams":170},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":70}],"pantry":[{"ingredient":"부침가루","grams":45},{"ingredient":"물","grams":50},{"ingredient":"마요네즈","grams":10},{"ingredient":"돈까스소스","grams":12},{"ingredient":"식용유","grams":7}],"method":"채소와 달걀, 반죽을 섞어 팬에 편다. 베이컨을 얹고 뒤집어 익힌 뒤 소스를 뿌린다."},{"id":"R081","name":"베이컨 감자채전 정식","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"베이컨","grams":65},{"ingredient":"감자","grams":230},{"ingredient":"양파","grams":85},{"ingredient":"당근","grams":55}],"pantry":[{"ingredient":"밥","grams":150},{"ingredient":"부침가루","grams":25},{"ingredient":"소금","grams":1},{"ingredient":"식용유","grams":10}],"method":"감자와 채소를 채 썰고 베이컨, 부침가루를 섞어 팬에 펴서 앞뒤를 익힌다. 밥과 함께 낸다."},{"id":"R082","name":"베이컨 양파 크림파스타","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"베이컨","grams":65},{"ingredient":"양파","grams":100},{"ingredient":"생크림","grams":110},{"ingredient":"양송이버섯","grams":90}],"pantry":[{"ingredient":"건파스타","grams":85},{"ingredient":"다진마늘","grams":5},{"ingredient":"식용유","grams":5},{"ingredient":"소금","grams":1}],"method":"베이컨과 채소를 볶고 생크림을 넣는다. 삶은 면을 넣어 한소끔 끓여 농도를 맞춘다."},{"id":"R083","name":"베이컨 양배추 크림리조또","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"베이컨","grams":65},{"ingredient":"양배추","grams":150},{"ingredient":"생크림","grams":100},{"ingredient":"양파","grams":85}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"물","grams":100},{"ingredient":"다진마늘","grams":5},{"ingredient":"소금","grams":1}],"method":"베이컨과 채소를 볶은 뒤 밥, 물, 생크림을 넣어 걸쭉하게 끓인다."},{"id":"R084","name":"베이컨 김치파스타","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"베이컨","grams":60},{"ingredient":"김치","grams":125},{"ingredient":"양파","grams":85},{"ingredient":"토마토","grams":120}],"pantry":[{"ingredient":"건파스타","grams":85},{"ingredient":"다진마늘","grams":6},{"ingredient":"식용유","grams":5}],"method":"베이컨, 김치, 양파를 볶고 토마토를 더해 졸인다. 삶은 면을 소스에 섞는다."},{"id":"R085","name":"베이컨 숙주 볶음우동","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"베이컨","grams":65},{"ingredient":"숙주","grams":145},{"ingredient":"당근","grams":60},{"ingredient":"양배추","grams":110},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"우동면","grams":180},{"ingredient":"굴소스","grams":12},{"ingredient":"간장","grams":5}],"method":"베이컨을 익혀 기름을 낸 뒤 채소를 볶는다. 우동면과 양념을 넣고 숙주까지 익힌다."},{"id":"R086","name":"베이컨 당근 김치볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"베이컨","grams":65},{"ingredient":"당근","grams":70},{"ingredient":"김치","grams":120},{"ingredient":"달걀","grams":50},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":7},{"ingredient":"식용유","grams":5}],"method":"베이컨과 당근, 김치, 대파를 볶고 밥을 더한다. 익힌 달걀을 얹는다."},{"id":"R087","name":"베이컨 양배추 토마토수프","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"베이컨","grams":65},{"ingredient":"양배추","grams":150},{"ingredient":"토마토","grams":180},{"ingredient":"감자","grams":130},{"ingredient":"양파","grams":85}],"pantry":[{"ingredient":"식빵","grams":80},{"ingredient":"물","grams":330},{"ingredient":"다진마늘","grams":5},{"ingredient":"소금","grams":2}],"method":"베이컨과 양파를 볶고 토마토, 양배추, 감자를 넣어 끓인다. 감자가 익으면 구운 식빵을 곁들인다."},{"id":"R088","name":"감자 양파 크림수프","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"감자","grams":230},{"ingredient":"양파","grams":120},{"ingredient":"생크림","grams":110},{"ingredient":"베이컨","grams":50}],"pantry":[{"ingredient":"식빵","grams":80},{"ingredient":"물","grams":240},{"ingredient":"소금","grams":2},{"ingredient":"후추","grams":1}],"method":"감자와 양파를 익혀 곱게 으깨고 생크림을 넣어 끓인다. 볶은 베이컨과 구운 식빵을 곁들인다."},{"id":"R089","name":"양송이 당근 크림리조또","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"양송이버섯","grams":120},{"ingredient":"당근","grams":70},{"ingredient":"양파","grams":80},{"ingredient":"생크림","grams":100}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"물","grams":100},{"ingredient":"다진마늘","grams":5},{"ingredient":"소금","grams":2},{"ingredient":"식용유","grams":5}],"method":"버섯과 채소를 볶고 밥과 물, 생크림을 넣어 끓인다. 밥알이 풀어지면 간한다."},{"id":"R090","name":"참치 양배추 덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"참치통조림","grams":80},{"ingredient":"양배추","grams":150},{"ingredient":"양파","grams":80},{"ingredient":"달걀","grams":50}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":10},{"ingredient":"식용유","grams":5}],"method":"양배추와 양파를 볶다가 참치와 달걀을 넣어 익힌다. 간장으로 간하고 밥에 얹는다."},{"id":"R091","name":"참치 감자 김치짜글이","servings":1,"minutes":30,"type":"soup","ingredients":[{"ingredient":"참치통조림","grams":80},{"ingredient":"감자","grams":200},{"ingredient":"김치","grams":130},{"ingredient":"양파","grams":80},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":12},{"ingredient":"다진마늘","grams":5},{"ingredient":"물","grams":260}],"method":"감자와 채소, 김치를 물과 양념에 끓인다. 감자가 익으면 참치를 넣고 한 번 더 끓인다."},{"id":"R092","name":"참치 김치 볶음밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"참치통조림","grams":80},{"ingredient":"김치","grams":135},{"ingredient":"달걀","grams":50},{"ingredient":"양파","grams":75},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":8},{"ingredient":"식용유","grams":6}],"method":"양파와 김치를 볶다가 참치와 밥을 넣고 간장으로 간한다. 익힌 달걀을 얹는다."},{"id":"R093","name":"참치 두부 비빔밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"참치통조림","grams":80},{"ingredient":"두부","grams":160},{"ingredient":"애호박","grams":120},{"ingredient":"당근","grams":65}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"고추장","grams":14},{"ingredient":"참기름","grams":5},{"ingredient":"식용유","grams":6}],"method":"채소를 볶고 두부를 구워 작게 부순 뒤 참치와 함께 밥에 올려 비빈다."},{"id":"R094","name":"참치 양파 토마토파스타","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"참치통조림","grams":80},{"ingredient":"양파","grams":105},{"ingredient":"토마토","grams":200},{"ingredient":"대파","grams":15}],"pantry":[{"ingredient":"건파스타","grams":85},{"ingredient":"식용유","grams":7},{"ingredient":"다진마늘","grams":6},{"ingredient":"소금","grams":2}],"method":"양파와 마늘을 볶다가 토마토를 넣어 졸인다. 참치를 넣고 삶은 면과 섞는다."},{"id":"R095","name":"참치 애호박 된장국밥","servings":1,"minutes":25,"type":"soup","ingredients":[{"ingredient":"참치통조림","grams":80},{"ingredient":"애호박","grams":160},{"ingredient":"두부","grams":120},{"ingredient":"양파","grams":75},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"된장","grams":18},{"ingredient":"다진마늘","grams":4},{"ingredient":"물","grams":370}],"method":"된장을 푼 물에 채소와 두부를 넣어 익힌다. 참치를 더해 끓이고 밥을 곁들인다."},{"id":"R096","name":"토마토달걀 국수","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"토마토","grams":220},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":65},{"ingredient":"대파","grams":25}],"pantry":[{"ingredient":"소면","grams":90},{"ingredient":"국간장","grams":8},{"ingredient":"물","grams":420},{"ingredient":"식용유","grams":6}],"method":"토마토와 양파를 볶고 물을 넣어 끓인다. 달걀과 대파를 넣어 익힌 뒤 삶은 국수에 붓는다."},{"id":"R097","name":"토마토 두부 덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"토마토","grams":190},{"ingredient":"두부","grams":170},{"ingredient":"양파","grams":90},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":10},{"ingredient":"굴소스","grams":8},{"ingredient":"전분","grams":5},{"ingredient":"식용유","grams":6}],"method":"두부를 구워 두고 양파와 토마토를 볶는다. 양념과 전분으로 농도를 잡아 밥과 두부에 얹는다."},{"id":"R098","name":"양송이 달걀 간장덮밥","servings":1,"minutes":20,"type":"main","ingredients":[{"ingredient":"양송이버섯","grams":140},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":95},{"ingredient":"대파","grams":20}],"pantry":[{"ingredient":"밥","grams":180},{"ingredient":"간장","grams":12},{"ingredient":"설탕","grams":4},{"ingredient":"물","grams":60}],"method":"버섯과 양파를 간장 양념에 익힌 뒤 달걀을 풀어 넣고 충분히 익혀 밥에 얹는다."},{"id":"R099","name":"김치 양배추 부침개","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"김치","grams":130},{"ingredient":"양배추","grams":125},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":65}],"pantry":[{"ingredient":"부침가루","grams":65},{"ingredient":"물","grams":80},{"ingredient":"식용유","grams":10}],"method":"김치와 채소를 채 썰고 달걀과 반죽으로 섞는다. 팬에 얇게 펴 앞뒤로 노릇하게 익힌다."},{"id":"R100","name":"감자 당근 달걀 샌드위치","servings":1,"minutes":25,"type":"main","ingredients":[{"ingredient":"감자","grams":190},{"ingredient":"당근","grams":60},{"ingredient":"달걀","grams":100},{"ingredient":"양파","grams":40}],"pantry":[{"ingredient":"식빵","grams":90},{"ingredient":"마요네즈","grams":20},{"ingredient":"소금","grams":2}],"method":"감자와 달걀을 삶아 으깨고 익힌 당근과 잘게 다진 양파를 섞는다. 마요네즈로 버무려 빵에 끼운다."}]};const R=DB.recipes;const names=[...new Set(R.flatMap(r=>r.ingredients.map(i=>i.ingredient)))].sort();
 const packs={'감자':[500,3500],'김치':[500,4900],'다진돼지고기':[300,5900],'달걀':[300,3800],'닭다리살':[300,6500],'당근':[200,1500],'대파':[100,1990],'돼지고기':[300,5990],'두부':[300,1990],'베이컨':[150,4900],'생크림':[200,3500],'숙주':[300,1990],'순두부':[350,1500],'애호박':[250,1990],'양배추':[300,2490],'양송이버섯':[200,3500],'양파':[300,2490],'참치통조림':[80,2000],'토마토':[400,4500]};
 const catalog = {
@@ -67,9 +67,21 @@ const catalog = {
     {
       "label": "사조 살코기참치 안심따개 85g × 2캔 (고형량 합계 130g)",
       "grams": 130,
-      "price": null,
+      "price": 5800,
       "url": "https://www.coupang.com/vp/products/9278929093",
-      "delivery": "general"
+      "delivery": "general",
+      "shipping": 0,
+      "packGrams": 170,
+      "tag": "2캔 묶음"
+    },
+    {
+      "label": "사조 안심따개 살코기참치 85g 4캔",
+      "grams": 260,
+      "price": 6060,
+      "shipping": null,
+      "tag": "묶음",
+      "url": "https://www.coupang.com/vp/products/8331441141?itemId=24644952264&vendorItemId=91655683315",
+      "packGrams": 340
     }
   ],
   "감자": [
@@ -84,6 +96,28 @@ const catalog = {
       "grams": 1000,
       "price": 5570,
       "url": "https://www.coupang.com/vp/products/8771570309"
+    },
+    {
+      "label": "화랑 국내산 깐감자",
+      "grams": 500,
+      "price": 6380,
+      "shipping": 0,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/8603943972",
+      "delivery": "general",
+      "packGrams": 500,
+      "preparation": "peeled"
+    },
+    {
+      "label": "국내산 수미 햇감자",
+      "grams": 900,
+      "price": 7790,
+      "shipping": 0,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/6541600605?itemId=14567526664",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "whole"
     }
   ],
   "달걀": [
@@ -91,7 +125,29 @@ const catalog = {
       "label": "곰곰 신선한 대란 10구 (가식부 약 500g)",
       "grams": 500,
       "price": 4400,
-      "url": "https://www.coupang.com/vp/products/7704535816?itemId=20636817756"
+      "url": "https://www.coupang.com/vp/products/7704535816?itemId=20636817756",
+      "packText": "10구",
+      "tag": "생란"
+    },
+    {
+      "label": "에그트리농장 특란 생계란",
+      "grams": 750,
+      "price": 9350,
+      "shipping": 0,
+      "tag": "생란",
+      "url": "https://www.coupang.com/vp/products/8248596509?itemId=20256133962&vendorItemId=86597529343",
+      "delivery": "general",
+      "packText": "15구"
+    },
+    {
+      "label": "에그트리농장 특란 생계란",
+      "grams": 1500,
+      "price": 15900,
+      "shipping": 0,
+      "tag": "생란",
+      "url": "https://www.coupang.com/vp/products/8180111569",
+      "delivery": "general",
+      "packText": "30구"
     }
   ],
   "닭다리살": [
@@ -106,6 +162,28 @@ const catalog = {
       "grams": 1000,
       "price": null,
       "url": "https://www.coupang.com/vp/products/6590899288"
+    },
+    {
+      "label": "국내산 냉장 닭다리살 정육",
+      "grams": 500,
+      "price": 6000,
+      "shipping": 4000,
+      "tag": "냉장",
+      "url": "https://www.coupang.com/vp/products/6388736890?itemId=13608681809",
+      "delivery": "general",
+      "packGrams": 500,
+      "freeShippingAt": 70000
+    },
+    {
+      "label": "HF 국내산 냉동 닭다리살 정육",
+      "grams": 1000,
+      "price": 15500,
+      "shipping": 0,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/8416537421",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "frozen"
     }
   ],
   "당근": [
@@ -120,6 +198,28 @@ const catalog = {
       "grams": 1000,
       "price": 5990,
       "url": "https://www.coupang.com/vp/products/5417451732"
+    },
+    {
+      "label": "모들채소 국산 깐당근",
+      "grams": 300,
+      "price": 2400,
+      "shipping": 3500,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/8181000876?itemId=2386777541",
+      "delivery": "general",
+      "packGrams": 300,
+      "preparation": "peeled"
+    },
+    {
+      "label": "앤프래쉬 흙당근",
+      "grams": 900,
+      "price": 2900,
+      "shipping": 3500,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/7657391536?itemId=20391173748&vendorItemId=79729607747",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "whole"
     }
   ],
   "대파": [
@@ -127,14 +227,40 @@ const catalog = {
       "label": "손질 대파",
       "grams": 80,
       "price": 990,
-      "url": "https://www.coupang.com/vp/products/6201555681?itemId=12308465345"
+      "url": "https://www.coupang.com/vp/products/6201555681?itemId=12308465345",
+      "preparation": "peeled",
+      "tag": "소포장"
     },
     {
       "label": "싱싱연구소 국내산 절단 대파 당일손질(냉장), 300g, 1개",
       "grams": 300,
       "price": null,
       "url": "https://www.coupang.com/vp/products/8338221635",
-      "delivery": "general"
+      "delivery": "general",
+      "preparation": "peeled",
+      "tag": "소포장"
+    },
+    {
+      "label": "야채이야기 손질대파",
+      "grams": 300,
+      "price": 2200,
+      "shipping": 3500,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/8610760641",
+      "delivery": "general",
+      "packGrams": 300,
+      "preparation": "peeled"
+    },
+    {
+      "label": "냉동 대파 슬라이스",
+      "grams": 1000,
+      "price": 6160,
+      "shipping": 0,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/8402256102?itemId=22408458928",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "frozen"
     }
   ],
   "돼지고기": [
@@ -149,6 +275,27 @@ const catalog = {
       "grams": 1000,
       "price": 16370,
       "url": "https://www.coupang.com/vp/products/1277615018?itemId=7830406370"
+    },
+    {
+      "label": "별난푸줏간 한돈 앞다리살 불고기용",
+      "grams": 500,
+      "price": 12730,
+      "shipping": 0,
+      "tag": "냉장",
+      "url": "https://www.coupang.com/vp/products/8166628654?itemId=23304859548",
+      "delivery": "general",
+      "packGrams": 500
+    },
+    {
+      "label": "읍내고기 냉동 앞다리살 제육용",
+      "grams": 1000,
+      "price": 15000,
+      "shipping": null,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/8705531929?itemId=25281607309&vendorItemId=92277177290",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "frozen"
     }
   ],
   "두부": [
@@ -156,20 +303,34 @@ const catalog = {
       "label": "대상 청정원 찌개두부",
       "grams": 300,
       "price": 1460,
-      "url": "https://www.coupang.com/vp/products/8304753800"
+      "url": "https://www.coupang.com/vp/products/8304753800",
+      "tag": "소포장"
     },
     {
       "label": "곰곰 알뜰 두부",
       "grams": 1000,
       "price": 3000,
-      "url": "https://www.coupang.com/vp/products/7488700217"
+      "url": "https://www.coupang.com/vp/products/7488700217",
+      "tag": "대용량"
     },
     {
       "label": "CJ 국산콩 부침·찌개 겸용 두부",
       "grams": 300,
       "price": 5990,
       "url": "https://www.coupang.com/vp/products/8368157631?itemId=27584515552&vendorItemId=95774873736",
-      "delivery": "general"
+      "delivery": "general",
+      "shipping": 0,
+      "tag": "소포장"
+    },
+    {
+      "label": "CJ 행복한콩 부침·찌개 두부 300g 4팩",
+      "grams": 1200,
+      "price": 8310,
+      "shipping": 0,
+      "tag": "묶음",
+      "url": "https://www.coupang.com/vp/products/8976621768",
+      "delivery": "general",
+      "packGrams": 1200
     }
   ],
   "베이컨": [
@@ -189,7 +350,30 @@ const catalog = {
       "label": "대상 모두가 즐기는 담백한 베이컨 (냉동)",
       "grams": 1000,
       "price": 16800,
-      "url": "https://www.coupang.com/vp/products/9091061735"
+      "url": "https://www.coupang.com/vp/products/9091061735",
+      "preparation": "frozen"
+    },
+    {
+      "label": "존쿡델리미트 전G베이컨",
+      "grams": 200,
+      "price": 4680,
+      "shipping": 4000,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/6057962576",
+      "delivery": "general",
+      "packGrams": 200,
+      "freeShippingAt": 40000
+    },
+    {
+      "label": "오뗄 냉동 전지베이컨",
+      "grams": 1000,
+      "price": 19300,
+      "shipping": 3000,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/7311614591",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "frozen"
     }
   ],
   "생크림": [
@@ -198,7 +382,19 @@ const catalog = {
       "grams": 500,
       "price": 12400,
       "url": "https://www.coupang.com/vp/products/5643862234?itemId=14221657683",
-      "delivery": "general"
+      "delivery": "general",
+      "shipping": 0,
+      "tag": "냉장"
+    },
+    {
+      "label": "매일 동물성 휘핑크림 38%",
+      "grams": 1000,
+      "price": 20940,
+      "shipping": 0,
+      "tag": "냉장",
+      "url": "https://www.coupang.com/vp/products/8139172233?itemId=28868643781&vendorItemId=95802056212",
+      "delivery": "general",
+      "packText": "1L"
     }
   ],
   "숙주": [
@@ -213,6 +409,16 @@ const catalog = {
       "grams": 1000,
       "price": 3000,
       "url": "https://www.coupang.com/vp/products/5238915737"
+    },
+    {
+      "label": "자연진리 숙주나물",
+      "grams": 1000,
+      "price": 6900,
+      "shipping": 0,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/7213262304",
+      "delivery": "general",
+      "packGrams": 1000
     }
   ],
   "순두부": [
@@ -220,7 +426,9 @@ const catalog = {
       "label": "곰곰 만능 순두부",
       "grams": 350,
       "price": 950,
-      "url": "https://www.coupang.com/vp/products/8376143950?itemId=24202301668"
+      "url": "https://www.coupang.com/vp/products/8376143950?itemId=24202301668",
+      "delivery": "fresh",
+      "tag": "소포장"
     },
     {
       "label": "맑은물에 맑은콩 순두부",
@@ -233,7 +441,29 @@ const catalog = {
       "grams": 350,
       "price": 1800,
       "url": "https://www.coupang.com/vp/products/313379052",
-      "delivery": "general"
+      "delivery": "general",
+      "shipping": 3500,
+      "tag": "소포장"
+    },
+    {
+      "label": "대상 콩이가득 순두부",
+      "grams": 350,
+      "price": 1500,
+      "shipping": 3000,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/8243673215",
+      "delivery": "general",
+      "packGrams": 350
+    },
+    {
+      "label": "청정원 국산콩 순두부",
+      "grams": 1000,
+      "price": 6800,
+      "shipping": 0,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/7643643684",
+      "delivery": "general",
+      "packGrams": 1000
     }
   ],
   "애호박": [
@@ -241,13 +471,41 @@ const catalog = {
       "label": "국내산 애호박, 1개입, 1개 (약 250g)",
       "grams": 250,
       "price": 1280,
-      "url": "https://www.coupang.com/vp/products/4697181411?itemId=5911958981"
+      "url": "https://www.coupang.com/vp/products/4697181411?itemId=5911958981",
+      "delivery": "fresh",
+      "preparation": "whole",
+      "packText": "1개",
+      "tag": "소포장"
     },
     {
       "label": "마당발 애호박 슬라이스 (냉동), 1kg, 1개",
       "grams": 1000,
       "price": 4700,
-      "url": "https://www.coupang.com/vp/products/6890446807"
+      "url": "https://www.coupang.com/vp/products/6890446807",
+      "preparation": "frozen"
+    },
+    {
+      "label": "싱싱한 통애호박",
+      "grams": 250,
+      "price": 1900,
+      "shipping": 3500,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/6224998371",
+      "delivery": "general",
+      "preparation": "whole",
+      "freeShippingAt": 30000,
+      "packText": "1개"
+    },
+    {
+      "label": "마당발 냉동 애호박 슬라이스",
+      "grams": 1000,
+      "price": 4200,
+      "shipping": 4000,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/8154821971",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "frozen"
     }
   ],
   "양배추": [
@@ -255,7 +513,31 @@ const catalog = {
       "label": "샐러드용 양배추 채",
       "grams": 300,
       "price": 1700,
-      "url": "https://www.coupang.com/vp/products/1676858046?itemId=2856813371"
+      "url": "https://www.coupang.com/vp/products/1676858046?itemId=2856813371",
+      "preparation": "peeled",
+      "tag": "소포장"
+    },
+    {
+      "label": "국내산 통양배추",
+      "grams": 900,
+      "price": 8900,
+      "shipping": 3000,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/5023279757",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "whole"
+    },
+    {
+      "label": "겟팜스 손질 양배추채",
+      "grams": 1000,
+      "price": 10410,
+      "shipping": 3500,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/1433419800?itemId=2475271130",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "peeled"
     }
   ],
   "양송이버섯": [
@@ -270,6 +552,27 @@ const catalog = {
       "grams": 300,
       "price": 4840,
       "url": "https://www.coupang.com/vp/products/8238324222"
+    },
+    {
+      "label": "이강산닷컴 통양송이버섯",
+      "grams": 200,
+      "price": 6910,
+      "shipping": null,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/7301982564?itemId=18688072311&vendorItemId=75376278058",
+      "delivery": "general",
+      "packGrams": 200
+    },
+    {
+      "label": "마당발 냉동 양송이버섯",
+      "grams": 1000,
+      "price": 5910,
+      "shipping": 3500,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/8591264075?itemId=24910005976",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "frozen"
     }
   ],
   "양파": [
@@ -372,6 +675,24 @@ const catalog = {
       "price": 7500,
       "url": "https://www.coupang.com/vp/products/7721458242?itemId=20723961843",
       "delivery": "general"
+    },
+    {
+      "label": "신선마켓 완숙 토마토 중과",
+      "grams": 1000,
+      "price": 6300,
+      "shipping": 0,
+      "tag": "중과",
+      "url": "https://www.coupang.com/vp/products/8816254955?itemId=25689545557&vendorItemId=92679367249",
+      "delivery": "general",
+      "packGrams": 1000
+    },
+    {
+      "label": "광식이농장 완숙 토마토",
+      "grams": 1000,
+      "price": 6650,
+      "delivery": "fresh",
+      "tag": "완숙",
+      "url": "https://www.coupang.com/vp/products/7217231257?itemId=13051028811&vendorItemId=80313833615"
     }
   ],
   "건파스타": [
@@ -575,7 +896,21 @@ const catalog = {
       "grams": 500,
       "price": 5200,
       "url": "https://www.coupang.com/vp/products/7560551430?itemId=19917721060",
-      "delivery": "general"
+      "delivery": "general",
+      "shipping": 3500,
+      "freeShippingAt": 70000,
+      "tag": "냉장"
+    },
+    {
+      "label": "냉동 돼지고기 민찌",
+      "grams": 1000,
+      "price": 10180,
+      "shipping": 0,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/8548445557?itemId=24754476238",
+      "delivery": "general",
+      "packGrams": 1000,
+      "preparation": "frozen"
     }
   ],
   "김치": [
@@ -590,6 +925,27 @@ const catalog = {
       "grams": 1000,
       "price": 7900,
       "url": "https://www.coupang.com/vp/products/344626910?itemId=1094728887"
+    },
+    {
+      "label": "배추 포기김치",
+      "grams": 1000,
+      "price": 13900,
+      "shipping": 3500,
+      "tag": "소포장",
+      "url": "https://www.coupang.com/vp/products/7041095038?itemId=17412620505",
+      "delivery": "general",
+      "packGrams": 1000,
+      "freeShippingAt": 50000
+    },
+    {
+      "label": "시원한 배추 포기김치",
+      "grams": 3000,
+      "price": 21790,
+      "shipping": 0,
+      "tag": "대용량",
+      "url": "https://www.coupang.com/vp/products/9058457717?itemId=26593329102",
+      "delivery": "general",
+      "packGrams": 3000
     }
   ],
   "간장": [
@@ -777,7 +1133,7 @@ function purchaseRow(n, h, u, p, price, minUnits = 0) {
 
 function productPurchaseRow(name,held,used,product,minUnits=0){
   const row=purchaseRow(name,held,used,product.grams,product.price,minUnits);
-  // Listed onion shipping is estimated for this product on its own.
+  // Listed shipping is estimated for this product on its own.
   const shipping=product.shipping==null ? null
     : row.units===0 || row.c>=(product.freeShippingAt??Infinity) ? 0 : product.shipping;
   return {...row,product,shipping,c:row.c+(shipping??0)};
@@ -1053,13 +1409,15 @@ function renderProductComparison(current) {
 
 function packLabel(product,units){
   const pack=product.packGrams??product.grams;
-  const usable=pack!==product.grams ? ` · 손질 후 약 ${product.grams}g/팩` : '';
-  return `${pack}g × ${units}${usable}`;
+  const packText=product.packText??pack+'g';
+  const basis=product.label?.includes('참치')?'고형량':'계산 중량';
+  const usable=product.packText||pack!==product.grams ? ` · ${basis} 약 ${product.grams}g/팩` : '';
+  return `${packText} × ${units}${usable}`;
 }
 function optionCostLabel(row){
   const total=row.c.toLocaleString();
   if(row.shipping==null){
-    return row.product.preparation ? `상품가 ${total}원 · 배송비 쿠팡에서 확인` : `예상 ${total}원`;
+    return row.product.preparation||row.product.tag ? `상품가 ${total}원 · 배송비 쿠팡에서 확인` : `예상 ${total}원`;
   }
   return `예상 ${total}원 · ${row.shipping===0?'배송비 0원':`배송비 ${row.shipping.toLocaleString()}원 포함`}`;
 }
@@ -1069,6 +1427,7 @@ function productTags(product){
     product.preparation==='peeled'?'손질':'비손질',
     pack>=1000?'대용량':'소포장'
   ] : [];
+  if(product.tag && !tags.includes(product.tag)) tags.push(product.tag);
   const delivery=product.delivery==='fresh'?'로켓프레시':product.delivery==='general'?'일반배송':'';
   if(!tags.length && !delivery) return '';
   return `<span class="pack-tags">${tags.map(tag=>`<span class="pack-tag">${tag}</span>`).join('')}${delivery?`<span class="pack-tag delivery-tag">${delivery}</span>`:''}</span>`;
@@ -1084,8 +1443,8 @@ function renderIngredient(row, resetComparisons) {
   const alternatives=orderedProducts.map(({product,index})=>{
     if(row.units && index===active) return '';
     const option=productPurchaseRow(row.n,row.h,row.u,product,1);
-    return `<li class="row${product.preparation?' pack-option':''}">
-      <span>${product.preparation ? `${productTags(product)}<span class="pack-product-name">${product.label}</span>` : product.label+deliveryLabel(product)}
+    return `<li class="row${product.preparation||product.tag?' pack-option':''}">
+      <span>${product.preparation||product.tag ? `${productTags(product)}<span class="pack-product-name">${product.label}</span>` : product.label+deliveryLabel(product)}
         <small>${packLabel(product,option.units)} · ${optionCostLabel(option)} · ${option.l}g 남음</small>
       </span>
       <button type="button" aria-label="${product.label} ${product.packGrams??product.grams}g${deliveryLabel(product)} 선택" onclick="selectPack(${i},${index})">선택</button>
