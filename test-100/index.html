@@ -40,6 +40,8 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .pack-tag.delivery-tag{background:#eaeff1;color:#35505c;font-size:12px;font-weight:700}
 .pack-product-name{display:block;color:#526257;font-size:12px;overflow-wrap:anywhere}
 .pack-option small{margin-top:3px}
+.featured-product-kicker{display:block;margin-bottom:5px}
+.featured-product-details{display:block;margin-top:4px}
 .delivery-settings{margin-bottom:16px}
 .delivery-settings label{font-size:15px;font-weight:700;margin-top:0}
 .delivery-settings p{margin:6px 0 0}
@@ -1068,14 +1070,14 @@ function preparationNote(product){
   return '';
 }
 
-function comparisonTags(product){
-  if(!product.preparation) return '';
+function productTags(product){
   const pack=product.packGrams??product.grams;
-  const tags=product.preparation==='frozen' ? ['냉동'] : [
+  const tags=product.preparation==='frozen' ? ['냉동'] : product.preparation ? [
     product.preparation==='peeled'?'손질':'비손질',
     pack>=1000?'대용량':'소포장'
-  ];
+  ] : [];
   const delivery=product.delivery==='fresh'?'로켓프레시':product.delivery==='general'?'일반배송':'';
+  if(!tags.length && !delivery) return '';
   return `<span class="pack-tags">${tags.map(tag=>`<span class="pack-tag">${tag}</span>`).join('')}${delivery?`<span class="pack-tag delivery-tag">${delivery}</span>`:''}</span>`;
 }
 
@@ -1090,7 +1092,7 @@ function renderIngredient(row, resetComparisons) {
     if(row.units && index===active) return '';
     const option=productPurchaseRow(row.n,row.h,row.u,product,1);
     return `<li class="row${product.preparation?' pack-option':''}">
-      <span>${product.preparation ? `${comparisonTags(product)}<span class="pack-product-name">${product.label}</span>` : product.label+deliveryLabel(product)}
+      <span>${product.preparation ? `${productTags(product)}<span class="pack-product-name">${product.label}</span>` : product.label+deliveryLabel(product)}
         <small>${packLabel(product,option.units)} · ${optionCostLabel(option)} · ${option.l}g 남음</small>
       </span>
       <button type="button" aria-label="${product.label} ${product.packGrams??product.grams}g${deliveryLabel(product)} 선택" onclick="selectPack(${i},${index})">선택</button>
@@ -1099,7 +1101,13 @@ function renderIngredient(row, resetComparisons) {
   const expanded=!resetComparisons && $('compare-'+i)?.open;
   return `<div class="product-options"><strong>${row.n}</strong>
     <p>필요 ${row.u}g (보유분 ${Math.min(row.h,row.u)}g + 구매분 ${Math.max(0,row.u-row.h)}g) · 보유 ${row.h}g · 남음 ${row.l}g</p>
-    ${row.units ? `<div class="row"><span><small>${manual?'선택한 상품':'추천 상품'}</small><br><b>${row.product.label}${deliveryLabel(row.product)} · ${packLabel(row.product,row.units)}</b><br><small>${optionCostLabel(row)}</small>${row.product.preparation?`<br><small>${preparationNote(row.product)}</small>`:''}</span>${productLink(row.n,row.product)}</div>` : '<p class="muted">보유분으로 충당 · 추가 구매 없음</p>'}
+    ${row.units ? `<div class="row"><span>
+      <small class="featured-product-kicker">${manual?'선택한 상품':'추천 상품'}</small>
+      ${productTags(row.product)}
+      <b class="pack-product-name">${row.product.label}${row.product.url && !row.product.delivery ? deliveryLabel(row.product) : ''}</b>
+      <small class="featured-product-details">${packLabel(row.product,row.units)} · ${optionCostLabel(row)}</small>
+      ${row.product.preparation?`<small class="featured-product-details">${preparationNote(row.product)}</small>`:''}
+    </span>${productLink(row.n,row.product)}</div>` : '<p class="muted">보유분으로 충당 · 추가 구매 없음</p>'}
     ${alternatives || manual ? `<details class="pack-comparison" id="compare-${i}"${expanded?' open':''}>
       <summary>${row.units?'다른 상품 비교':'구매 옵션 보기'}</summary>
       ${alternatives?`<ul>${alternatives}</ul>`:''}
