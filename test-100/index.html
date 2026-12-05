@@ -1063,13 +1063,6 @@ function optionCostLabel(row){
   }
   return `예상 ${total}원 · ${row.shipping===0?'배송비 0원':`배송비 ${row.shipping.toLocaleString()}원 포함`}`;
 }
-function preparationNote(product){
-  if(product.preparation==='peeled') return '껍질을 깐 상태라 바로 써요.';
-  if(product.preparation==='whole') return '껍질을 벗긴 뒤 쓸 수 있는 양으로 계산해요.';
-  if(product.preparation==='frozen') return '썰어서 냉동한 양파예요. 볶음·국에 쓸 수 있어요.';
-  return '';
-}
-
 function productTags(product){
   const pack=product.packGrams??product.grams;
   const tags=product.preparation==='frozen' ? ['냉동'] : product.preparation ? [
@@ -1106,7 +1099,6 @@ function renderIngredient(row, resetComparisons) {
       ${productTags(row.product)}
       <b class="pack-product-name">${row.product.label}${row.product.url && !row.product.delivery ? deliveryLabel(row.product) : ''}</b>
       <small class="featured-product-details">${packLabel(row.product,row.units)} · ${optionCostLabel(row)}</small>
-      ${row.product.preparation?`<small class="featured-product-details">${preparationNote(row.product)}</small>`:''}
     </span>${productLink(row.n,row.product)}</div>` : '<p class="muted">보유분으로 충당 · 추가 구매 없음</p>'}
     ${alternatives || manual ? `<details class="pack-comparison" id="compare-${i}"${expanded?' open':''}>
       <summary>${row.units?'다른 상품 비교':'구매 옵션 보기'}</summary>
