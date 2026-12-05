@@ -62,14 +62,14 @@ function porkRow(h, u, product, minUnits = 0) {
   return {...purchaseRow(porkName,h,u,product.grams,product.price,minUnits),product};
 }
 
-function choosePork(h, u) {
+function choosePork(h, u, reservePork) {
   if (chosenPork) return porkRow(h,u,chosenPork,1);
   const options = porkProducts.map(product => porkRow(h,u,product));
-  if (stockPork) return options.reduce((best,row) => row.c < best.c || (row.c === best.c && row.l < best.l) ? row : best);
+  if (reservePork) return options.reduce((best,row) => row.c < best.c || (row.c === best.c && row.l < best.l) ? row : best);
   return options.reduce((best,row) => compare({left:row.l,cost:row.c},{left:best.l,cost:best.c}) < 0 ? row : best);
 }
 
-function evaluate(ids) {
+function evaluate(ids, reservePork = stockPork) {
   const rows = [];
   let mainCost = 0, left = 0, total = 0, used = 0, reserved = 0;
   for (let i = 0; i < names.length; i++) {
@@ -77,11 +77,11 @@ function evaluate(ids) {
     let u = 0;
     for (const id of ids) u += vectors[id][i];
     if (!h && !u && !(n === porkName && chosenPork)) continue;
-    const row = n === porkName ? choosePork(h,u) : purchaseRow(n,h,u,p,c);
+    const row = n === porkName ? choosePork(h,u,reservePork) : purchaseRow(n,h,u,p,c);
     rows.push(row);
     mainCost += row.c;
     left += row.l;
-    if (n === porkName && stockPork) reserved = row.l;
+    if (n === porkName && reservePork) reserved = row.l;
     total += row.available;
     used += u;
   }
@@ -277,9 +277,16 @@ function renderStats(e, showStockRate) {
 
 function render(){const e=evaluate(plan);const pork=e.rows.find(row=>row.n===porkName);const pantryOpen=$('pantry-check')?.open??false;$('result').innerHTML=`<section><div class="row"><h2>나의 식단</h2><small>${plan.length}끼 · 1인분</small></div>${renderStats(e, stockPork && Boolean(pork))}${plan.map((id,j)=>`<div class="meal"><small>MEAL ${j+1}</small><div class="row"><strong>${R[id].name}</strong><div>${j===0?'<span class="tag">고정 메뉴</span>':`<button onclick="toggleLock(${j})">${locked[j]?'고정 해제':'고정'}</button> <button onclick="alternatives(${j})">변경</button>`}</div></div><small>${R[id].minutes}분</small><details><summary class="muted">레시피 보기</summary>${recipe(R[id])}</details><div id="alt${j}"></div></div>`).join('')}<button class="primary" onclick="reopt()">고정 메뉴 유지하고 다시 최적화</button></section><section><h2>장보기 리스트</h2><div class="shopping-group"><h3>사야 할 주재료</h3>${e.rows.filter(r=>r.units).map(r=>`<div class="row"><span>${r.n} ${r.p}g × ${r.units}</span><b>${r.c.toLocaleString()}원</b></div>${r.product?renderPorkOptions(r,e):''}`).join('')||'추가 구매할 주재료 없음'}${pork?.u&&!pork.units?`<div class="product-options"><p><b>보유 중인 다진 돼지고기 ${pork.u}g 사용</b></p>${renderPorkStock(pork)}${renderProductComparison(e)}</div>`:''}</div>${renderPantry(pantryForPlan(plan),pantryOpen)}<div class="shopping-total"><strong>총 예상 비용</strong><strong>${e.cost.toLocaleString()}원</strong></div><p class="muted shopping-subtotal">주재료 ${e.mainCost.toLocaleString()}원 + 기본 재료 ${(e.cost-e.mainCost).toLocaleString()}원 · 다진 돼지고기 참고가, 그 외 가상 가격</p></section><section><h2>식재료 사용 현황</h2>${e.rows.map(r=>`<div class="row"><b>${r.n}</b><small>${r.u}/${r.available}g · ${r.l}g 남음</small></div><div class="bar"><i style="width:${100*r.u/r.available}%"></i></div>`).join('')}</section>`;}
 function toggleLock(j){locked[j]=!locked[j];render()}
-function afterChange(j,i){const keep=plan.map((id,k)=>k===j?i:id), fixed=keep.filter((_,k)=>k<=j||locked[k]);if(new Set(fixed).size!==fixed.length)return null;let best=null,chosen=[...fixed],pool=mealIDs.filter(id=>!fixed.includes(id));function dfs(start){if(chosen.length===plan.length){const e=evaluate(chosen);if(!best||compare(e,best)<0)best=e;return}for(let k=start;k<=pool.length-(plan.length-chosen.length);k++){chosen.push(pool[k]);dfs(k+1);chosen.pop()}}dfs(0);if(!best)return null;let rest=best.ids.filter(id=>!fixed.includes(id));return {...best,ids:keep.map((id,k)=>k<=j||locked[k]?id:rest.shift())};}
-function alternatives(j){if(locked[j]){alert('고정을 먼저 해제하세요.');return}const old=evaluate(plan);const reserved=plan.filter((_,k)=>k<=j||locked[k]);const list=mealIDs.filter(i=>!reserved.includes(i)).map(i=>{const e=afterChange(j,i);return e?{i,...e}:null}).filter(Boolean).sort(compare);$('alt'+j).innerHTML='<p class="muted">앞선 메뉴와 고정 메뉴 유지 · 이후 메뉴 재최적화 · '+(mode==='cost'?'총 구매비 낮은 순':(stockPork?'비축분을 뺀 주재료 잔량 적은 순':'주재료 잔량 적은 순'))+'</p>'+list.slice(0,8).map(a=>`<button class="alt" onclick="replaceMeal(${j},${a.i})"><b>${R[a.i].name}</b><br><small>소진율 ${a.rate.toFixed(1)}% · 주재료 잔량 ${a.left}g${a.reserved ? ' (비축 '+a.reserved+'g 포함)' : ''} · 총 구매비 변화 ${(a.cost-old.cost).toLocaleString()}원</small><br><small>${a.ids.slice(j+1).map(id=>R[id].name).join(' → ') ? '이후: '+a.ids.slice(j+1).map(id=>R[id].name).join(' → '):''}</small></button>`).join('')}
-function replaceMeal(j,i){if(locked[j])return;const e=afterChange(j,i);if(!e)return;plan=e.ids;render()}
+function afterChange(j,i){const keep=plan.map((id,k)=>k===j?i:id), fixed=keep.filter((_,k)=>k<=j||locked[k]);if(new Set(fixed).size!==fixed.length)return null;let best=null,chosen=[...fixed],pool=mealIDs.filter(id=>!fixed.includes(id));function dfs(start){if(chosen.length===plan.length){const e=evaluate(chosen,false);if(!best||compare(e,best)<0)best=e;return}for(let k=start;k<=pool.length-(plan.length-chosen.length);k++){chosen.push(pool[k]);dfs(k+1);chosen.pop()}}dfs(0);if(!best)return null;let rest=best.ids.filter(id=>!fixed.includes(id));return {...best,ids:keep.map((id,k)=>k<=j||locked[k]?id:rest.shift())};}
+function alternatives(j){if(locked[j]){alert('고정을 먼저 해제하세요.');return}const old=evaluate(plan);const reserved=plan.filter((_,k)=>k<=j||locked[k]);const list=mealIDs.filter(i=>!reserved.includes(i)).map(i=>{const e=afterChange(j,i);return e?{i,...e}:null}).filter(Boolean).sort(compare);$('alt'+j).innerHTML='<p class="muted">앞선 메뉴와 고정 메뉴 유지 · 이후 메뉴 재최적화 · '+(mode==='cost'?'총 구매비 낮은 순':'주재료 잔량 적은 순')+'</p>'+list.slice(0,8).map(a=>`<button class="alt" onclick="replaceMeal(${j},${a.i})"><b>${R[a.i].name}</b><br><small>소진율 ${a.rate.toFixed(1)}% · 주재료 잔량 ${a.left}g · 총 구매비 변화 ${(a.cost-old.cost).toLocaleString()}원</small><br><small>${a.ids.slice(j+1).map(id=>R[id].name).join(' → ') ? '이후: '+a.ids.slice(j+1).map(id=>R[id].name).join(' → '):''}</small></button>`).join('')}
+function replaceMeal(j,i) {
+  if (locked[j] || plan[j] === i) return;
+  const next = afterChange(j,i);
+  if (!next) return;
+  stockPork = false;
+  plan = next.ids;
+  render();
+}
 function reopt(){plan=fixedMenuRecommendation().ids;render()}
-$('go').onclick=()=>{chosenPork=null;read();startedWithPorkStock=savedPork>0&&cfg[names.indexOf(porkName)].h>0;let first=Number($('first').value);let e=optimize(3,[first]);plan=e.ids;locked=plan.map((_,j)=>j===0);render();$('result').scrollIntoView({behavior:'smooth'})};$('library').innerHTML=R.map(r=>`<details style="padding:10px 0;border-bottom:1px solid #eee"><summary>${r.name} · ${r.minutes}분${r.type==='side'?' · 반찬':''}</summary>${recipe(r)}</details>`).join('');
+$('go').onclick=()=>{chosenPork=null;stockPork=false;read();startedWithPorkStock=savedPork>0&&cfg[names.indexOf(porkName)].h>0;let first=Number($('first').value);let e=optimize(3,[first]);plan=e.ids;locked=plan.map((_,j)=>j===0);render();$('result').scrollIntoView({behavior:'smooth'})};$('library').innerHTML=R.map(r=>`<details style="padding:10px 0;border-bottom:1px solid #eee"><summary>${r.name} · ${r.minutes}분${r.type==='side'?' · 반찬':''}</summary>${recipe(r)}</details>`).join('');
 </script></html>
