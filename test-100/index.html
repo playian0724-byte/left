@@ -266,23 +266,94 @@ const catalog = {
   ],
   "양파": [
     {
-      "label": "친환경 깐양파",
+      "label": "싱싱연구소 깐양파",
+      "packGrams": 300,
       "grams": 300,
-      "price": 3420,
-      "url": "https://www.coupang.com/vp/products/5625813479"
-    },
-    {
-      "label": "국내산 양파(소)",
-      "grams": 1000,
-      "price": 2090,
-      "url": "https://www.coupang.com/vp/products/6734473196"
+      "price": 2200,
+      "shipping": 3500,
+      "delivery": "general",
+      "preparation": "peeled",
+      "url": "https://www.coupang.com/vp/products/8343535611"
     },
     {
       "label": "모들채소 국산 깐양파",
+      "packGrams": 500,
       "grams": 500,
       "price": 1900,
-      "url": "https://www.coupang.com/vp/products/1395626422?itemId=2427333714",
-      "delivery": "general"
+      "shipping": 3500,
+      "delivery": "general",
+      "preparation": "peeled",
+      "url": "https://www.coupang.com/vp/products/1395626422?itemId=2427333714"
+    },
+    {
+      "label": "합천 깐양파",
+      "packGrams": 1000,
+      "grams": 1000,
+      "price": 5000,
+      "shipping": 3000,
+      "delivery": "general",
+      "preparation": "peeled",
+      "url": "https://www.coupang.com/vp/products/126480342"
+    },
+    {
+      "label": "실속 가정용 통양파",
+      "packGrams": 1000,
+      "grams": 900,
+      "price": 4200,
+      "shipping": 0,
+      "delivery": "general",
+      "preparation": "whole",
+      "url": "https://www.coupang.com/vp/products/9558049317?itemId=28521349904&vendorItemId=95392914133"
+    },
+    {
+      "label": "농부갑부 합천 통양파",
+      "packGrams": 2000,
+      "grams": 1800,
+      "price": 5000,
+      "shipping": 3000,
+      "delivery": "general",
+      "preparation": "whole",
+      "url": "https://www.coupang.com/vp/products/8402256677?itemId=774528989"
+    },
+    {
+      "label": "오수산 냉동 양파 슬라이스",
+      "packGrams": 1000,
+      "grams": 1000,
+      "price": 6200,
+      "shipping": 0,
+      "delivery": "general",
+      "preparation": "frozen",
+      "url": "https://www.coupang.com/vp/products/8398967281?itemId=24277837640"
+    },
+    {
+      "label": "한끼 통양파",
+      "packGrams": 300,
+      "grams": 270,
+      "price": 1680,
+      "shipping": null,
+      "delivery": "fresh",
+      "preparation": "whole",
+      "url": "https://www.coupang.com/vp/products/6202345578?itemId=12314074348&vendorItemId=79584195727"
+    },
+    {
+      "label": "국내산 통양파(소)",
+      "packGrams": 1000,
+      "grams": 900,
+      "price": 2090,
+      "shipping": null,
+      "delivery": "fresh",
+      "preparation": "whole",
+      "url": "https://www.coupang.com/vp/products/6734473196?itemId=15701115744&vendorItemId=82915645045"
+    },
+    {
+      "label": "합천 깐양파",
+      "packGrams": 1000,
+      "grams": 1000,
+      "price": 5090,
+      "shipping": null,
+      "delivery": "fresh",
+      "preparation": "peeled",
+      "url": "https://www.coupang.com/vp/products/6056913581?itemId=11122190301&vendorItemId=78400873080"
     }
   ],
   "토마토": [
@@ -699,7 +770,8 @@ function choosePack(item, used, selection) {
   const rowFor=(product,minUnits=0)=>({...purchaseRow(item.n,item.h,used,product.grams,product.price,minUnits),product});
   if(selection) return rowFor(selection,1);
   if(item.custom) return rowFor(item.products.find(p=>p.grams===item.customGrams));
-  return item.products.map(product=>rowFor(product)).reduce((best,row)=>{
+  const candidates=item.products.filter(product=>product.preparation!=='frozen');
+  return (candidates.length?candidates:item.products).map(product=>rowFor(product)).reduce((best,row)=>{
     const order=mode==='cost' ? row.c-best.c || row.l-best.l : row.l-best.l || row.c-best.c;
     return order<0 ? row : best;
   });
@@ -957,6 +1029,22 @@ function renderProductComparison(current) {
   </div>`;
 }
 
+function packLabel(product,units){
+  const pack=product.packGrams??product.grams;
+  const usable=pack!==product.grams ? ` · 손질 후 약 ${product.grams}g/팩` : '';
+  return `${pack}g × ${units}${usable}`;
+}
+function shippingLabel(product){
+  if(product.shipping==null) return '';
+  return product.shipping===0 ? ' · 무료배송 참고' : ` · 배송비 참고 ${product.shipping.toLocaleString()}원`;
+}
+function preparationNote(product){
+  if(product.preparation==='peeled') return '껍질을 깐 상태라 바로 써요.';
+  if(product.preparation==='whole') return '껍질을 벗긴 뒤 쓸 수 있는 양으로 계산해요.';
+  if(product.preparation==='frozen') return '썰어서 냉동한 양파예요. 볶음·국에 쓸 수 있어요.';
+  return '';
+}
+
 function renderIngredient(row, resetComparisons) {
   const i=names.indexOf(row.n);
   const reserved=reservedNames.has(row.n);
@@ -966,14 +1054,14 @@ function renderIngredient(row, resetComparisons) {
     if(row.units && index===active) return '';
     const option=purchaseRow(row.n,row.h,row.u,product.grams,product.price,1);
     return `<li class="row">
-      <span>${product.label}${deliveryLabel(product)} · ${product.grams}g × ${option.units}<small>예상 ${option.c.toLocaleString()}원 · 조리 후 ${option.l}g 남음</small></span>
-      <button type="button" aria-label="${row.n} ${product.grams}g 선택" onclick="selectPack(${i},${index})">선택</button>
+      <span>${product.label}${deliveryLabel(product)} · ${packLabel(product,option.units)}<small>예상 ${option.c.toLocaleString()}원${shippingLabel(product)} · 조리 후 ${option.l}g 남음</small>${product.preparation?`<small>${preparationNote(product)}</small>`:''}</span>
+      <button type="button" aria-label="${product.label} ${product.packGrams??product.grams}g${deliveryLabel(product)} 선택" onclick="selectPack(${i},${index})">선택</button>
     </li>`;
   }).join('');
   const expanded=!resetComparisons && $('compare-'+i)?.open;
   return `<div class="product-options"><strong>${row.n}</strong>
     <p>필요 ${row.u}g (보유분 ${Math.min(row.h,row.u)}g + 구매분 ${Math.max(0,row.u-row.h)}g) · 보유 ${row.h}g · 남음 ${row.l}g</p>
-    ${row.units ? `<div class="row"><span><small>${manual?'선택한 상품':'추천 상품'}</small><br><b>${row.product.label}${deliveryLabel(row.product)} · ${row.p}g × ${row.units}</b><br><small>예상 ${row.c.toLocaleString()}원</small></span>${productLink(row.n,row.product)}</div>` : '<p class="muted">보유분으로 충당 · 추가 구매 없음</p>'}
+    ${row.units ? `<div class="row"><span><small>${manual?'선택한 상품':'추천 상품'}</small><br><b>${row.product.label}${deliveryLabel(row.product)} · ${packLabel(row.product,row.units)}</b><br><small>예상 ${row.c.toLocaleString()}원${shippingLabel(row.product)}</small>${row.product.preparation?`<br><small>${preparationNote(row.product)}</small>`:''}</span>${productLink(row.n,row.product)}</div>` : '<p class="muted">보유분으로 충당 · 추가 구매 없음</p>'}
     ${alternatives || manual ? `<details class="pack-comparison" id="compare-${i}"${expanded?' open':''}>
       <summary>${row.units?'다른 상품 비교':'구매 옵션 보기'}</summary>
       ${alternatives?`<ul>${alternatives}</ul>`:''}
