@@ -15,6 +15,9 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .pantry-status{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .pantry-status input{width:18px;height:18px;margin:0;accent-color:#254b35}
 .pantry-quantity{display:block;margin-top:3px;line-height:1.45}
+.pantry-list li{padding:8px 0 12px;border-bottom:1px solid #eee}
+.pantry-list .pantry-row{border-bottom:0}
+.pantry-list .pack-tags{margin-top:4px}
 .shopping-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 0;padding-top:12px;border-top:1px solid #e2e4db}
 .shopping-subtotal{margin:3px 0 0}
 .product-options{margin:10px 0 12px;padding:12px;border-radius:12px;background:#f4f6ef}
@@ -36,18 +39,16 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .pack-comparison li small{display:block}
 .pack-comparison li.pack-option{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start;padding:11px 0}
 .pack-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 6px}
-.pack-tag{display:inline-block;padding:3px 8px;border-radius:6px;background:#dfebdf;color:#213c2a;font-size:15px;font-weight:750;line-height:1.35}
-.pack-tag.delivery-tag{background:#eaeff1;color:#35505c;font-size:12px;font-weight:700}
+.pack-tag{display:inline-block;padding:2px 6px;border-radius:6px;background:#e9eee6;color:#526257;font-size:11px;font-weight:600;line-height:1.35}
+.pack-tag.delivery-tag{background:#eaeff1;color:#35505c}
 .pack-product-name{display:block;color:#526257;font-size:12px;overflow-wrap:anywhere}
 .pack-option small{margin-top:3px}
 .featured-product-kicker{display:block;margin-bottom:5px}
 .featured-product-details{display:block;margin-top:4px}
-.onion-price-preview .pack-tag{padding:2px 6px;background:#e9eee6;color:#526257;font-size:11px;font-weight:600}
-.onion-price-preview .pack-tag.delivery-tag{background:#eaeff1;color:#35505c}
-.onion-price-preview .pack-price-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:4px}
-.onion-price-preview .pack-price{color:#25352b;font-size:19px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
-.onion-price-preview .pack-option .pack-price{font-size:17px}
-.onion-price-preview .pack-price-note{margin:0;font-size:11px}
+.pack-price-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:4px}
+.pack-price{color:#25352b;font-size:19px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
+.pack-option .pack-price,.pantry-list .pack-price{font-size:17px}
+.pack-price-note{margin:0;font-size:11px}
 .delivery-settings{margin-bottom:16px}
 .delivery-settings label{font-size:15px;font-weight:700;margin-top:0}
 .delivery-settings p{margin:6px 0 0}
@@ -2089,10 +2090,13 @@ function renderPantry(items, open) {
     <p class="muted">집에 충분히 있으면 체크하세요. 쌀은 조리 전 중량으로 환산해요.</p>
     <ul class="pantry-list">${items.map(({name, grams, units, cost, owned, product}) => `<li>
       <label class="pantry-row">
-        <span>${name}<small class="pantry-quantity">필요 ${grams}g${owned ? '' : ` · 수량 ${units} · 상품가 ${cost.toLocaleString()}원`}</small></span>
+        <span>${name}<small class="pantry-quantity">필요 ${grams}g${owned ? '' : ` · 수량 ${units}`}</small></span>
         <span class="pantry-status"><input type="checkbox" value="${name}" aria-label="${name} 집에 있음"${owned ? ' checked' : ''}> 집에 있음</span>
       </label>
-      ${productTags(product)}${product.label ? `<span class="pack-product-name">${product.label}</span>` : ''}${productLink(name,product)}
+      ${productTags(product)}
+      ${product.label ? `<span class="pack-product-name">${product.label}</span>` : ''}
+      ${owned ? '' : renderPackPrice(cost,product.shipping===0 ? '배송비 0원' : '상품가 · 배송비는 결제 시 확인')}
+      ${productLink(name,product)}
     </li>`).join('')}</ul>
   </details>`;
 }
@@ -2140,27 +2144,18 @@ function purchaseDetails(name,product,units){
   const showGrams=product.packText || (product.packGrams!=null && product.packGrams!==product.grams);
   return `수량 ${units}${showGrams ? ` · ${basis} 약 ${product.grams}g/구매 단위` : ''}`;
 }
-function shippingCostLabel(row){
-  if(row.shipping==null) return row.product.url ? '배송비는 결제 시 확인' : '';
-  return row.shipping===0 ? '배송비 0원' : `배송비 ${row.shipping.toLocaleString()}원 포함`;
-}
-
-function optionCostLabel(row){
-  const total=row.c.toLocaleString();
-  const shipping=shippingCostLabel(row);
-  const prefix=row.shipping==null && shipping ? '상품가' : '예상';
-  return `${prefix} ${total}원${shipping ? ` · ${shipping}` : ''}`;
-}
-
-function renderOnionPrice(row){
-  const shipping=shippingCostLabel(row);
-  const note=row.shipping==null
-    ? (shipping ? `상품가 · ${shipping}` : '예상 비용')
-    : shipping;
+function renderPackPrice(amount,note){
   return `<span class="pack-price-line">
-    <strong class="pack-price">${row.c.toLocaleString()}원</strong>
+    <strong class="pack-price">${amount.toLocaleString()}원</strong>
     <small class="pack-price-note">${note}</small>
   </span>`;
+}
+
+function renderPurchasePrice(row){
+  if(row.shipping==null)
+    return renderPackPrice(row.c,row.product.url ? '상품가 · 배송비는 결제 시 확인' : '예상 비용');
+  const note=row.shipping===0 ? '배송비 0원' : `배송비 ${row.shipping.toLocaleString()}원 포함`;
+  return renderPackPrice(row.c,note);
 }
 
 function productTags(product){
@@ -2177,7 +2172,6 @@ function productTags(product){
 
 function renderIngredient(row, resetComparisons) {
   const i=names.indexOf(row.n);
-  const onionPricePreview=row.n==='양파';
   const reserved=reservedNames.has(row.n);
   const manual=selectedPacks.has(row.n);
   const active=cfg[i].products.indexOf(row.product);
@@ -2188,21 +2182,21 @@ function renderIngredient(row, resetComparisons) {
     const option=productPurchaseRow(row.n,row.h,row.u,product,1);
     return `<li class="row pack-option">
       <span>${productTags(product)}<span class="pack-product-name">${product.label}</span>
-        ${onionPricePreview ? renderOnionPrice(option) : ''}
-        <small>${purchaseDetails(row.n,product,option.units)}${onionPricePreview ? '' : ` · ${optionCostLabel(option)}`} · ${option.l}g 남음</small>
+        ${renderPurchasePrice(option)}
+        <small>${purchaseDetails(row.n,product,option.units)} · ${option.l}g 남음</small>
       </span>
       <button type="button" aria-label="${product.label} ${packSize(product)} ${deliveryLabels[product.delivery]??''} 선택" onclick="selectPack(${i},${index})">선택</button>
     </li>`;
   }).join('');
   const expanded=!resetComparisons && $('compare-'+i)?.open;
-  return `<div class="product-options${onionPricePreview ? ' onion-price-preview' : ''}"><strong>${row.n}</strong>
+  return `<div class="product-options"><strong>${row.n}</strong>
     <p>필요 ${row.u}g (보유분 ${Math.min(row.h,row.u)}g + 구매분 ${Math.max(0,row.u-row.h)}g) · 보유 ${row.h}g · 남음 ${row.l}g</p>
     ${row.units ? `<div class="row"><span>
       <small class="featured-product-kicker">${manual?'선택한 상품':'추천 상품'}</small>
       ${productTags(row.product)}
       <b class="pack-product-name">${row.product.label}</b>
-      ${onionPricePreview ? renderOnionPrice(row) : ''}
-      <small class="featured-product-details">${purchaseDetails(row.n,row.product,row.units)}${onionPricePreview ? '' : ` · ${optionCostLabel(row)}`}</small>
+      ${renderPurchasePrice(row)}
+      <small class="featured-product-details">${purchaseDetails(row.n,row.product,row.units)}</small>
     </span>${productLink(row.n,row.product)}</div>` : '<p class="muted">보유분으로 충당 · 추가 구매 없음</p>'}
     ${alternatives || manual ? `<details class="pack-comparison" id="compare-${i}"${expanded?' open':''}>
       <summary>${row.units?'다른 상품 비교':'구매 옵션 보기'}</summary>
