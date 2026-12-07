@@ -4,7 +4,7 @@
 .stat.purchase-stat{grid-column:1/-1;padding:14px}
 .purchase-rates{display:flex;flex-wrap:wrap;gap:2px 10px;margin-bottom:4px}
 .purchase-rates span{white-space:nowrap;color:#254b35;font-size:20px;font-weight:700}
-.purchase-rates #stock-rate{color:#865714}
+.purchase-rates .stock-rate{color:#865714}
 .purchase-bar{display:flex;overflow:hidden;height:14px;margin:12px 0 9px;border-radius:999px;background:#c9cec7}
 .purchase-bar span{flex:none}
 .purchase-used{background:#407552}
@@ -24,6 +24,7 @@ main [hidden]{display:none}
 .recipe-actions .primary{flex:1;min-width:155px;width:auto;margin:0}
 .recipe-actions button{min-height:44px}
 #recipe-list + button{margin-top:16px}
+#recipe-summary{margin-bottom:16px}
 #cart-view .row h2,.cart-help{margin:0}
 #cart-summary{position:sticky;top:0;z-index:2;margin:0 0 12px;padding:6px;background:#f7f6f0;border-radius:12px}
 #cart-summary .purchase-stat{padding:10px 12px}
@@ -136,6 +137,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
     </div>
     <section>
       <div class="row"><h2 id="recipes-heading" tabindex="-1">나의 식단과 레시피</h2><small id="meal-count-summary"></small></div>
+      <div id="recipe-summary" aria-live="polite"></div>
       <div id="recipe-list"></div>
       <button type="button" onclick="reopt()">고정 메뉴 유지하고 다시 최적화</button>
     </section>
@@ -2490,7 +2492,7 @@ function setReserve(i,enabled){
   if(enabled) reservedNames.add(names[i]); else reservedNames.delete(names[i]);
   render();
   if(reveal && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    $('stock-rate')?.animate([{opacity:0,transform:'translateX(-8px)'},{opacity:1,transform:'translateX(0)'}],{duration:220});
+    $('cart-summary').querySelector('.stock-rate')?.animate([{opacity:0,transform:'translateX(-8px)'},{opacity:1,transform:'translateX(0)'}],{duration:220});
   $('reserve-'+i)?.focus({preventScroll:true});
 }
 function saveStock(event,i){
@@ -2555,11 +2557,11 @@ function renderPurchaseBar(e, showStockRate) {
   </ul>`;
 }
 
-function renderCartSummary(e, showStockRate) {
+function renderPurchaseSummary(e, showStockRate) {
   return `<div class="stat purchase-stat">
       <div class="purchase-rates">
         <span>소진율 ${purchasePercent(e.usedFromPurchase,e.purchased)}</span>
-        ${showStockRate && e.purchased ? `<span id="stock-rate">+ 비축률 ${purchasePercent(e.reservedFromPurchase,e.purchased)}</span>` : ''}
+        ${showStockRate && e.purchased ? `<span class="stock-rate">+ 비축률 ${purchasePercent(e.reservedFromPurchase,e.purchased)}</span>` : ''}
       </div>
       <small>${e.purchased ? `새로 살 ${e.purchased.toLocaleString()}g 중 ${e.usedFromPurchase.toLocaleString()}g 사용 예정` : '새로 살 주재료 없음'}</small>
       ${renderPurchaseBar(e, showStockRate)}</div>`;
@@ -2621,7 +2623,9 @@ function render(resetComparisons=false){
   const pantryOpen=$('pantry-check')?.open??true;
   const showStockRate=e.rows.some(row=>reservedNames.has(row.n));
   syncChecklist(e,pantry);
-  $('cart-summary').innerHTML=renderCartSummary(e,showStockRate);
+  const purchaseSummary=renderPurchaseSummary(e,showStockRate);
+  $('recipe-summary').innerHTML=purchaseSummary;
+  $('cart-summary').innerHTML=purchaseSummary;
   $('cart-list').innerHTML=`<details id="main-ingredients" class="shopping-group"${ingredientsOpen ? ' open' : ''}><summary>주재료</summary>
     ${renderShoppingIngredients(e,resetComparisons)}${renderProductComparison(e)}
     </details>${renderPantry(pantry,pantryOpen)}
