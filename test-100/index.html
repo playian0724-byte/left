@@ -21,9 +21,6 @@ main [hidden]{display:none}
 .meal-steps li{padding:9px 4px;border-bottom:2px solid #e2e4db}
 .meal-steps [aria-current="step"]{border-color:#407552;color:#254b35;font-weight:700}
 .step-back{margin-bottom:8px}
-.recipe-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-.recipe-actions .primary{flex:1;min-width:155px;width:auto;margin:0}
-.recipe-actions button{min-height:44px}
 #recipe-list + button{margin-top:16px}
 #recipe-summary{margin-bottom:16px}
 .recipe-priority{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
@@ -162,10 +159,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 </div>
 <div id="result">
   <div id="recipes-view" hidden>
-    <div class="recipe-actions">
-      <button type="button" onclick="openMealStep('search')">← 검색으로</button>
-      <button type="button" class="primary" onclick="openMealStep('cart')">장바구니로 가기</button>
-    </div>
+    <button type="button" class="step-back" onclick="openMealStep('search')">← 검색으로</button>
     <section>
       <div class="row"><h2 id="recipes-heading" tabindex="-1">나의 식단과 레시피</h2><small id="meal-count-summary"></small></div>
       <div class="recipe-priority" role="group" aria-label="최적화 우선순위">
@@ -178,6 +172,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
       <details class="recipe-prices"><summary>상품별 예상 가격</summary><ul id="recipe-product-prices"></ul></details>
       <div id="recipe-list"></div>
       <button type="button" onclick="reopt()">고정 메뉴 유지하고 다시 최적화</button>
+      <button type="button" class="primary" onclick="openMealStep('cart')">장바구니로 가기</button>
     </section>
   </div>
   <div id="cart-view" hidden>
