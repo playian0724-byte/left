@@ -27,7 +27,7 @@ main [hidden]{display:none}
 #recipe-summary{margin-bottom:16px}
 .recipe-priority{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .recipe-priority button[aria-pressed="true"]{background:#254b35;color:#fff;border-color:#254b35}
-.recipe-price-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:8px 0}
+.purchase-cost{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:8px 0}
 .recipe-prices{margin-bottom:16px}
 .recipe-prices ul{list-style:none;margin:4px 0;padding:0}
 .recipe-prices li{padding:5px 0;border-bottom:1px solid #e2e4db}
@@ -35,7 +35,7 @@ main [hidden]{display:none}
 #cart-view .row h2,.cart-help{margin:0}
 #cart-summary{position:sticky;top:0;z-index:2;margin:0 0 12px;padding:6px;background:#f7f6f0;border-radius:12px}
 #cart-summary .purchase-stat{padding:10px 12px}
-#cart-list .stats{margin-top:16px}
+#cart-list .purchase-cost{margin-top:16px}
 #cart-list :is(button,input,a,summary){scroll-margin-top:145px}
 @media(max-height:480px){#cart-summary{position:static}}
 #cart-progress{color:#254b35;font-size:13px;font-weight:700}
@@ -151,8 +151,9 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
         <button type="button" id="priority-cost" aria-pressed="false" onclick="changePriority('cost')">비용 최소</button>
       </div>
       <div id="recipe-summary" aria-live="polite"></div>
-      <div class="recipe-price-total" aria-live="polite"><strong>총 예상 비용</strong><b id="recipe-total-price"></b></div>
-      <details class="recipe-prices"><summary>상품별 예상 가격</summary><ul id="recipe-product-prices"></ul><small>미확인 배송비 제외</small></details>
+      <div class="purchase-cost" aria-live="polite"><strong>예상 장보기 비용</strong><b id="recipe-cost-breakdown"></b></div>
+      <p class="muted shopping-subtotal" id="recipe-shipping-note"></p>
+      <details class="recipe-prices"><summary>상품별 예상 가격</summary><ul id="recipe-product-prices"></ul></details>
       <div id="recipe-list"></div>
       <button type="button" onclick="reopt()">고정 메뉴 유지하고 다시 최적화</button>
     </section>
@@ -2349,7 +2350,7 @@ function renderProductComparison(current) {
   const next = fixedMenuRecommendation();
   if (next.ids.every(id=>current.ids.includes(id))) return '<p class="muted">이 상품과 고정 메뉴를 유지할 때 현재 식단이 추천 결과예요.</p>';
   const meals = ids => ids.map(id => R[id].name).join(' → ');
-  const bill = item => `주재료 잔량 ${item.left}g${item.reserved ? ' (비축 '+item.reserved+'g 포함)' : ''} · 총 예상 비용 ${item.cost.toLocaleString()}원`;
+  const bill = item => `주재료 잔량 ${item.left}g${item.reserved ? ' (비축 '+item.reserved+'g 포함)' : ''} · ${purchaseCostBreakdown(item)}`;
   return `<div class="product-comparison">
     <p><b>현재 식단</b><br>${meals(current.ids)}<br><small>${bill(current)}</small></p>
     <p><b>새 추천 식단</b><br>${meals(next.ids)}<br><small>${bill(next)}</small></p>
@@ -2635,6 +2636,11 @@ function applyVariedAlternative(){
   render(true);
 }
 
+function purchaseCostBreakdown(result){
+  const pantryCost=result.cost-result.mainCost;
+  return `주재료 ${result.mainCost.toLocaleString()}원 + 기본재료 ${pantryCost.toLocaleString()}원`;
+}
+
 function render(resetComparisons=false){
   const e=evaluate(plan);
   const pantry=pantryForPlan(plan);
@@ -2642,8 +2648,13 @@ function render(resetComparisons=false){
   const showStockRate=e.rows.some(row=>reservedNames.has(row.n));
   syncChecklist(e,pantry);
   const purchaseSummary=renderPurchaseSummary(e,showStockRate);
+  const costBreakdown=purchaseCostBreakdown(e);
+  const shippingNote=e.knownShipping
+    ? `주재료에 확인된 배송비 ${e.knownShipping.toLocaleString()}원 포함 · 미확인 배송비 제외`
+    : '미확인 배송비 제외';
   $('recipe-summary').innerHTML=purchaseSummary;
-  $('recipe-total-price').textContent=e.cost.toLocaleString()+'원';
+  $('recipe-cost-breakdown').textContent=costBreakdown;
+  $('recipe-shipping-note').textContent=shippingNote;
   $('recipe-product-prices').innerHTML=renderRecipePrices(e,pantry);
   $('priority-waste').setAttribute('aria-pressed',String(mode==='waste'));
   $('priority-cost').setAttribute('aria-pressed',String(mode==='cost'));
@@ -2651,11 +2662,9 @@ function render(resetComparisons=false){
   $('cart-list').innerHTML=`<div class="shopping-group"><h3>주재료</h3>
     ${renderShoppingIngredients(e,resetComparisons)}${renderProductComparison(e)}
     </div>${renderPantry(pantry,pantryOpen)}
-    <div class="stats">
-      <div class="stat"><small>주재료 잔량</small><b>${e.left}g</b>${e.reserved ? `<small>비축 ${e.reserved}g 포함</small>` : ''}</div>
-      <div class="stat"><small>총 예상 비용</small><b>${e.cost.toLocaleString()}원</b></div>
-    </div>
-    <p class="muted shopping-subtotal">주재료 ${(e.mainCost-e.knownShipping).toLocaleString()}원 + 기본 재료 ${(e.cost-e.mainCost).toLocaleString()}원${e.knownShipping ? ` + 확인된 배송비 ${e.knownShipping.toLocaleString()}원` : ''} · 미확인 배송비 제외</p>`;
+    <div class="stat purchase-cost"><strong>예상 장보기 비용</strong><strong>${costBreakdown}</strong></div>
+    <p class="muted shopping-subtotal">${shippingNote}</p>
+    <p class="muted shopping-subtotal">주재료 잔량 ${e.left}g${e.reserved ? ` · 비축 ${e.reserved}g 포함` : ''}</p>`;
   $('ingredient-usage').innerHTML=e.rows.map(renderIngredientUsage).join('');
   $('meal-count-summary').textContent=`${plan.length}끼 · 1인분`;
   $('recipe-list').innerHTML=diversityNote(e)+plan.map((id,j)=>{
