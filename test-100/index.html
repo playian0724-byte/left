@@ -107,18 +107,20 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .recipe-search-results{display:grid;gap:4px}
 .recipe-search-results:not(:empty){margin-top:8px}
 .recipe-search-results button{text-align:left}
-.theme-picker{margin:22px 0 18px}
-.theme-picker h3{margin:0 0 10px;font-size:16px;color:#254b35}
+.theme-picker h2{color:#254b35}
 .theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .theme-card{display:flex;flex-direction:column;width:100%;gap:0;padding:0;overflow:hidden;text-align:left;border-color:#dbe1d7;background:#f8f9f5}
 .theme-cover{display:block;width:100%;aspect-ratio:1;background-color:#dbe1d7;background-size:300% 200%;background-repeat:no-repeat}
 .theme-label{display:block;padding:8px 10px;font-weight:700;font-size:14px;overflow-wrap:normal;word-break:keep-all}
-.theme-card[aria-expanded="true"]{border-color:#407552;background:#eaf0e5;box-shadow:0 0 0 1px #407552}
+.theme-card:hover{border-color:#407552;background:#eaf0e5}
 .theme-card:focus-visible{outline:2px solid #254b35;outline-offset:2px}
-.theme-results{margin-top:12px;padding:12px;background:#f4f6ef;border-radius:10px}
-.theme-results h4{margin:0;font-size:14px}
-.theme-results button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
-.theme-results small{white-space:nowrap}
+.theme-library-heading,.theme-recipe-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.theme-library-heading h2{margin:0}
+.theme-library-heading{margin-bottom:10px}
+.theme-recipe{padding:12px 0;border-bottom:1px solid #e2e4db}
+.theme-recipe:last-child{border-bottom:0}
+.theme-recipe-heading button{color:#254b35;font-weight:700}
+.theme-recipe details{margin-top:6px}
 @media(max-width:480px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .second-menu-change,.diversity-note{margin:12px 0 6px}
 .diversity-note summary{font-size:14px}
@@ -151,15 +153,11 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 </select>
 <p id="delivery-help" class="muted">회원 여부에 맞춰 장보기 상품을 추천해요.</p>
 </section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div>
-<div class="theme-picker">
-  <h3>테마로 고르기</h3>
-  <div class="theme-grid" id="theme-grid"></div>
-  <div class="theme-results" id="theme-results" hidden>
-    <h4 id="theme-result-title" tabindex="-1"></h4>
-    <div class="recipe-search-results" id="theme-recipes"></div>
-  </div>
-</div>
 <input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section>
+<section class="theme-picker" aria-labelledby="theme-picker-title">
+  <h2 id="theme-picker-title">테마로 고르기</h2>
+  <div class="theme-grid" id="theme-grid"></div>
+</section>
 </div>
 <div id="result">
   <div id="recipes-view" hidden>
@@ -194,7 +192,14 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
   </div>
 </div><p class="muted" id="cart-footnote" hidden>예상 비용은 상품 참고가와 확인된 주재료 배송비로 계산해요. 실제 배송비와 합배송은 쿠팡에서 확인해 주세요. 검색 링크는 선택한 규격의 상품을 직접 확인해 주세요. 소진율과 비축률은 이번에 구매할 주재료 무게를 기준으로 계산해요. 집에 있는 재료부터 사용해요. 레시피 100개의 1인분 분량과 조리법을 문헌으로 검토했어요. 조리 시간은 예상치이며 실제 조리는 확인 전이에요.</p></div>
 <div id="library-panel" role="tabpanel" aria-labelledby="library-tab" tabindex="0" hidden>
-  <section><h2>레시피 100개</h2><div id="library"></div></section>
+  <section id="library-all"><h2 id="library-heading" tabindex="-1">레시피 100개</h2><div id="library"></div></section>
+  <section id="library-theme" hidden>
+    <div class="theme-library-heading">
+      <h2 id="theme-result-title" tabindex="-1"></h2>
+      <button type="button" onclick="showAllRecipes()">전체 레시피 보기</button>
+    </div>
+    <div id="theme-recipes"></div>
+  </section>
 </div>
 <div id="stock-panel" role="tabpanel" aria-labelledby="stock-tab" tabindex="0" hidden>
   <section><h2>보관 재료</h2><div id="saved-stock"></div></section>
@@ -1956,25 +1961,39 @@ const recipeThemes=[
   {title:'집에서 분위기 내는 날',recipes:['베이컨 양파 크림파스타','닭고기 감자 크림그라탱','버섯 크림리조또','다진 돼지고기 토마토파스타']},
 ];
 
-$('theme-grid').innerHTML=recipeThemes.map(({title},i)=>`<button type="button" class="theme-card" id="theme-${i}" aria-expanded="false" aria-controls="theme-results" onclick="toggleRecipeTheme(${i})">
+$('theme-grid').innerHTML=recipeThemes.map(({title},i)=>`<button type="button" class="theme-card" onclick="openRecipeTheme(${i})">
   <span class="theme-cover" style="background-position:${i%3*50}% ${i<3 ? 0 : 100}%" aria-hidden="true"></span><span class="theme-label">${title}</span>
 </button>`).join('');
 
-function toggleRecipeTheme(i){
-  const button=$('theme-'+i);
-  const expanded=button.getAttribute('aria-expanded')!=='true';
-  recipeThemes.forEach((_,index)=>$('theme-'+index).setAttribute('aria-expanded',String(expanded && index===i)));
-  const results=$('theme-results');
-  results.hidden=!expanded;
-  if(!expanded) return;
+function openRecipeTheme(i){
   const theme=recipeThemes[i];
   const heading=$('theme-result-title');
   heading.textContent=theme.title;
   $('theme-recipes').innerHTML=theme.recipes.map(name=>mealIDs.find(id=>R[id].name===name))
     .filter(id=>id!==undefined)
-    .map(id=>`<button type="button" onclick="chooseRecipe(0,${id})"><span>${R[id].name}</span><small>${R[id].minutes}분</small></button>`).join('');
+    .map(id=>`<article class="theme-recipe">
+      <div class="theme-recipe-heading"><strong>${R[id].name} <small>${R[id].minutes}분</small></strong>
+        <button type="button" aria-label="${R[id].name} 첫 메뉴로 선택" onclick="chooseThemeRecipe(${id})">첫 메뉴로 선택</button>
+      </div>
+      <details><summary class="muted">레시피 보기</summary>${recipe(R[id])}</details>
+    </article>`).join('');
+  $('library-all').hidden=true;
+  $('library-theme').hidden=false;
+  activateMainTab($('library-tab'));
   heading.focus({preventScroll:true});
-  heading.scrollIntoView({block:'nearest'});
+  heading.scrollIntoView({block:'start'});
+}
+
+function showAllRecipes(){
+  $('library-theme').hidden=true;
+  $('library-all').hidden=false;
+  $('library-heading').focus();
+}
+
+function chooseThemeRecipe(id){
+  activateMainTab($('meal-tab'));
+  openMealStep('search');
+  chooseRecipe(0,id);
 }
 
 function defaultPack(n) {
