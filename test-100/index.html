@@ -1,9 +1,17 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>left. — 100개 레시피 테스트</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#252b23;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif}main{max-width:760px;margin:auto;padding:28px 20px 70px}h1{font-size:64px;letter-spacing:-5px;margin:15px 0 0;color:#254b35}h2{font-size:19px;margin:0 0 16px}p{line-height:1.6}small,.muted{color:#697368;font-size:13px}section{background:#fff;border:1px solid #e2e4db;border-radius:20px;padding:20px;margin:20px 0}label{display:block;font-size:13px;margin:12px 0 6px}select,input,button{font:inherit;border-radius:10px;border:1px solid #d9ded3;padding:12px;background:white;color:inherit}select{width:100%}button{cursor:pointer}button.primary{background:#254b35;color:white;border:0;width:100%;margin-top:18px;font-weight:700}button:disabled{opacity:.4} .row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#eaf0e5;border-radius:12px;padding:12px}.stat b{display:block;font-size:24px;margin-top:6px}.meal{padding:16px 0;border-bottom:1px solid #eee}.meal:last-child{border:0}.meal strong{font-size:18px}.bar{height:7px;background:#eadcc2;border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:#668b6a}.item{display:grid;grid-template-columns:1fr 82px 92px 82px;gap:6px;align-items:center;font-size:13px;margin:8px 0}.item input{width:100%;padding:8px}.alt{display:block;width:100%;text-align:left;margin:6px 0}.tag{font-size:11px;color:#55705b}details summary{cursor:pointer} .hidden{display:none} @media(max-width:420px){.stat b{font-size:19px}.item{grid-template-columns:1fr 64px 72px 64px}.item input{padding:6px}.stat{padding:9px}}
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#252b23;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif}main{max-width:760px;margin:auto;padding:28px 20px 70px}h1{font-size:64px;letter-spacing:-5px;margin:15px 0 0;color:#254b35}h2{font-size:19px;margin:0 0 16px}p{line-height:1.6}small,.muted{color:#697368;font-size:13px}section{background:#fff;border:1px solid #e2e4db;border-radius:20px;padding:20px;margin:20px 0}label{display:block;font-size:13px;margin:12px 0 6px}select,input,button{font:inherit;border-radius:10px;border:1px solid #d9ded3;padding:12px;background:white;color:inherit}select{width:100%}button{cursor:pointer}button.primary{background:#254b35;color:white;border:0;width:100%;margin-top:18px;font-weight:700}button:disabled{opacity:.4} .row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#eaf0e5;border-radius:12px;padding:12px}.stat b{display:block;font-size:24px;margin-top:6px}.meal{padding:16px 0;border-bottom:1px solid #eee}.meal:last-child{border:0}.meal strong{font-size:18px}.bar{height:7px;background:#eadcc2;border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:#668b6a}.item{display:grid;grid-template-columns:1fr 82px 92px 82px;gap:6px;align-items:center;font-size:13px;margin:8px 0}.item input{width:100%;padding:8px}.alt{display:block;width:100%;text-align:left;margin:6px 0}.tag{font-size:11px;color:#55705b}details summary{cursor:pointer} .hidden{display:none} @media(max-width:420px){.stat b{font-size:19px}.item{grid-template-columns:1fr 64px 72px 64px}.item input{padding:6px}.stat{padding:9px}}
 
-.stats.with-stock{grid-template-columns:repeat(4,minmax(0,1fr))}
-.stock-rate{background:#f3ead8}
-@media(max-width:540px){.stats.with-stock{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat.purchase-stat{grid-column:1/-1;padding:14px}
+.purchase-stat b{color:#254b35}
+.purchase-bar{display:flex;overflow:hidden;height:14px;margin:12px 0 9px;border-radius:999px;background:#c9cec7}
+.purchase-bar span{flex:none}
+.purchase-used{background:#407552}
+.purchase-reserved{background:#c58a32}
+.purchase-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;color:#424e42;font-size:12px}
+.purchase-legend li{display:flex;align-items:center;gap:5px}
+.purchase-legend li::before{content:'';width:8px;height:8px;border-radius:50%;background:#c9cec7}
+.purchase-legend .used-key::before{background:#407552}
+.purchase-legend .reserved-key::before{background:#c58a32}
 
 .shopping-group{margin:18px 0 0}
 .shopping-group h3{font-size:15px;margin:0 0 8px}
@@ -2351,11 +2359,27 @@ function purchasePercent(grams, purchased) {
   return purchased ? (100 * grams / purchased).toFixed(1) + '%' : '—';
 }
 
+function renderPurchaseBar(e, showStockRate) {
+  if (!e.purchased) return '';
+
+  const reserved = showStockRate ? e.reservedFromPurchase : 0;
+  const remaining = Math.max(0, e.purchased - e.usedFromPurchase - reserved);
+  return `<div class="purchase-bar" aria-hidden="true">
+    <span class="purchase-used" style="width:${100 * e.usedFromPurchase / e.purchased}%"></span>
+    ${reserved ? `<span class="purchase-reserved" style="width:${100 * reserved / e.purchased}%"></span>` : ''}
+  </div>
+  <ul class="purchase-legend">
+    <li class="used-key">사용 예정</li>
+    ${showStockRate ? `<li class="reserved-key" id="stock-rate">비축률 ${purchasePercent(reserved,e.purchased)}</li>` : ''}
+    <li>남는 양 ${purchasePercent(remaining,e.purchased)}</li>
+  </ul>`;
+}
+
 function renderStats(e, showStockRate) {
-  return `<div class="stats${showStockRate ? ' with-stock' : ''}">
-    <div class="stat"><small>구매 재료 예상 소진율</small><b>${purchasePercent(e.usedFromPurchase,e.purchased)}</b>
-      <small>${e.purchased ? `새로 살 ${e.purchased.toLocaleString()}g 중 ${e.usedFromPurchase.toLocaleString()}g 사용 예정` : '새로 살 주재료 없음'}</small></div>
-    ${showStockRate ? `<div class="stat stock-rate" id="stock-rate"><small>비축률</small><b>${purchasePercent(e.reservedFromPurchase,e.purchased)}</b></div>` : ''}
+  return `<div class="stats">
+    <div class="stat purchase-stat"><small>구매 재료 예상 소진율</small><b>${purchasePercent(e.usedFromPurchase,e.purchased)}</b>
+      <small>${e.purchased ? `새로 살 ${e.purchased.toLocaleString()}g 중 ${e.usedFromPurchase.toLocaleString()}g 사용 예정` : '새로 살 주재료 없음'}</small>
+      ${renderPurchaseBar(e, showStockRate)}</div>
     <div class="stat"><small>주재료 잔량</small><b>${e.left}g</b>${e.reserved ? `<small>비축 ${e.reserved}g 포함</small>` : ''}</div>
     <div class="stat"><small>총 예상 비용</small><b>${e.cost.toLocaleString()}원</b></div>
   </div>`;
