@@ -16,6 +16,27 @@
 .purchase-legend .reserved-key::before{background:#c58a32}
 
 main [hidden]{display:none}
+.meal-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 16px;padding:0;list-style:none;text-align:center;font-size:13px;color:#596456}
+.meal-steps li{padding:9px 4px;border-bottom:2px solid #e2e4db}
+.meal-steps [aria-current="step"]{border-color:#407552;color:#254b35;font-weight:700}
+.step-back{margin-bottom:8px}
+.recipe-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.recipe-actions .primary{flex:1;min-width:155px;width:auto;margin:0}
+.recipe-actions button{min-height:44px}
+#recipe-list + button{margin-top:16px}
+#cart-view .row h2,.cart-help{margin:0}
+#cart-summary{position:sticky;top:0;z-index:2;margin:0 0 12px;padding:6px;background:#f7f6f0;border-radius:12px}
+#cart-summary .purchase-stat{padding:10px 12px}
+#cart-list .stats{margin-top:16px}
+#cart-list :is(button,input,a,summary){scroll-margin-top:145px}
+@media(max-height:480px){#cart-summary{position:static}}
+#cart-progress{color:#254b35;font-size:13px;font-weight:700}
+.cart-items{list-style:none;padding:0;margin:0}
+.cart-item-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+label.cart-check{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin:0;color:#254b35;font-size:13px;font-weight:700;cursor:pointer}
+.cart-check input{width:18px;height:18px;margin:0;accent-color:#254b35}
+.cart-item:has(.cart-check input:checked){border:1px solid #a7bca6;background:#eaf0e5}
+.pantry-list .cart-check{margin-right:12px}
 .main-tabs{display:flex;gap:6px;margin:0 0 16px;padding:4px;background:#eaf0e5;border-radius:12px}
 .main-tabs button{flex:1;min-height:44px;border:1px solid transparent;background:transparent;font-weight:700;color:#254b35}
 .main-tabs [aria-selected="true"]{background:#fff;border-color:#d5ddcf}
@@ -38,7 +59,6 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .pantry-list li{padding:8px 0 12px;border-bottom:1px solid #eee}
 .pantry-list .pantry-row{border-bottom:0}
 .pantry-list .pack-tags{margin-top:4px}
-.shopping-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 0;padding-top:12px;border-top:1px solid #e2e4db}
 .shopping-subtotal{margin:3px 0 0}
 .product-options{margin:10px 0 12px;padding:12px;border-radius:12px;background:#f4f6ef}
 .product-options p{margin:0 0 8px}
@@ -92,6 +112,12 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
   <button type="button" role="tab" id="stock-tab" aria-controls="stock-panel" aria-selected="false" tabindex="-1">보관 재료</button>
 </div>
 <div id="meal-panel" role="tabpanel" aria-labelledby="meal-tab" tabindex="0">
+<ol class="meal-steps" aria-label="식단 만들기 순서">
+  <li id="search-step" aria-current="step">1. 검색</li>
+  <li id="recipes-step">2. 레시피</li>
+  <li id="cart-step">3. 장바구니</li>
+</ol>
+<div id="search-view">
 <section class="delivery-settings" aria-labelledby="delivery-label">
 <label id="delivery-label" for="membership">쿠팡 와우 회원인가요?</label>
 <select id="membership" aria-describedby="delivery-help">
@@ -100,7 +126,32 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
   <option value="wow">와우 회원이에요</option>
 </select>
 <p id="delivery-help" class="muted">회원 여부에 맞춰 장보기 상품을 추천해요.</p>
-</section><section><h2>무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">장보기 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>최적의 식단 찾기</button><p class="muted">기본 재료는 식단을 만든 뒤 장보기 목록에서 확인할 수 있어요.</p></section><div id="result" aria-live="polite"></div><section><h2>레시피 100개</h2><div id="library"></div></section><p class="muted">예상 비용은 상품 참고가와 확인된 주재료 배송비로 계산해요. 실제 배송비와 합배송은 쿠팡에서 확인해 주세요. 검색 링크는 선택한 규격의 상품을 직접 확인해 주세요. 소진율과 비축률은 이번에 구매할 주재료 무게를 기준으로 계산해요. 집에 있는 재료부터 사용해요. 레시피 100개의 1인분 분량과 조리법을 문헌으로 검토했어요. 조리 시간은 예상치이며 실제 조리는 확인 전이에요.</p></div>
+</section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">장보기 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section><section><h2>레시피 100개</h2><div id="library"></div></section>
+</div>
+<div id="result">
+  <div id="recipes-view" hidden>
+    <div class="recipe-actions">
+      <button type="button" onclick="openMealStep('search')">← 검색으로</button>
+      <button type="button" class="primary" onclick="openMealStep('cart')">장바구니로 가기</button>
+    </div>
+    <section>
+      <div class="row"><h2 id="recipes-heading" tabindex="-1">나의 식단과 레시피</h2><small id="meal-count-summary"></small></div>
+      <div id="recipe-list"></div>
+      <button type="button" onclick="reopt()">고정 메뉴 유지하고 다시 최적화</button>
+    </section>
+  </div>
+  <div id="cart-view" hidden>
+    <button type="button" class="step-back" onclick="openMealStep('recipes')">← 레시피로</button>
+    <h2 id="cart-heading" tabindex="-1">장바구니</h2>
+    <div id="cart-summary" aria-live="polite"></div>
+    <section>
+      <div class="row"><h2>장보기 체크리스트</h2><span id="cart-progress" role="status"></span></div>
+      <p class="muted cart-help">쿠팡에서 상품을 담은 뒤 여기에서 체크해요.</p>
+      <div id="cart-list"></div>
+    </section>
+    <section><h2>식재료 사용 현황</h2><div id="ingredient-usage"></div></section>
+  </div>
+</div><p class="muted" id="cart-footnote" hidden>예상 비용은 상품 참고가와 확인된 주재료 배송비로 계산해요. 실제 배송비와 합배송은 쿠팡에서 확인해 주세요. 검색 링크는 선택한 규격의 상품을 직접 확인해 주세요. 소진율과 비축률은 이번에 구매할 주재료 무게를 기준으로 계산해요. 집에 있는 재료부터 사용해요. 레시피 100개의 1인분 분량과 조리법을 문헌으로 검토했어요. 조리 시간은 예상치이며 실제 조리는 확인 전이에요.</p></div>
 <div id="stock-panel" role="tabpanel" aria-labelledby="stock-tab" tabindex="0" hidden>
   <section><h2>보관 재료</h2><div id="saved-stock"></div></section>
 </div>
@@ -2239,13 +2290,20 @@ function renderPantry(items, open) {
       ${productTags(product)}
       ${product.label ? `<span class="pack-product-name">${product.label}</span>` : ''}
       ${owned ? '' : renderPackPrice(cost,product.shipping===0 ? '배송비 0원' : '상품가 · 배송비는 결제 시 확인')}
-      ${productLink(name,product)}
+      ${owned ? '' : `${renderCartCheck(name,product,units)} ${productLink(name,product)}`}
     </li>`).join('')}</ul>
   </details>`;
 }
 
 $('result').addEventListener('change', event => {
   const input = event.target;
+  if(input.matches('.cart-check input')){
+    if(input.checked) checkedCartItems.add(input.value);
+    else checkedCartItems.delete(input.value);
+    saveChecklist();
+    updateCartProgress();
+    return;
+  }
   if (!input.matches('#pantry-check input[type="checkbox"]')) return;
   if (input.checked) pantryOwned.add(input.value);
   else pantryOwned.delete(input.value);
@@ -2256,7 +2314,7 @@ $('result').addEventListener('change', event => {
     // Keep the current session's selections.
   }
   render();
-  const updated = Array.from($('pantry-check').querySelectorAll('input')).find(el => el.value === input.value);
+  const updated = Array.from($('pantry-check').querySelectorAll('.pantry-status input')).find(el => el.value === input.value);
   updated?.focus({preventScroll:true});
 });
 function fixedMenuRecommendation() {
@@ -2285,6 +2343,53 @@ function renderProductComparison(current) {
 function packSize(product){
   const grams=product.packGrams??product.grams;
   return product.packText??(grams>=1000 ? `${grams/1000}kg` : `${grams}g`);
+}
+
+const checklistStorageKey='left.shopping-checklist';
+let checklistPlan='';
+let checkedCartItems=new Set();
+let currentCartItems=new Set();
+
+function cartItemKey(name,product,units){
+  return encodeURIComponent(JSON.stringify([name,product.url??product.label??'',product.grams,units]));
+}
+
+function syncChecklist(e,pantry){
+  const key=JSON.stringify(plan.map(id=>R[id].name).sort());
+  if(checklistPlan!==key){
+    checklistPlan=key;
+    checkedCartItems.clear();
+    try {
+      const saved=JSON.parse(localStorage.getItem(checklistStorageKey));
+      if(saved?.plan===key && Array.isArray(saved.checked)) checkedCartItems=new Set(saved.checked);
+    } catch {}
+  }
+  currentCartItems=new Set([
+    ...e.rows.filter(row=>row.units>0).map(row=>cartItemKey(row.n,row.product,row.units)),
+    ...pantry.filter(item=>!item.owned).map(item=>cartItemKey(item.name,item.product,item.units))
+  ]);
+  const valid=new Set([...checkedCartItems].filter(item=>currentCartItems.has(item)));
+  if(valid.size!==checkedCartItems.size){
+    checkedCartItems=valid;
+    saveChecklist();
+  }
+}
+
+function saveChecklist(){
+  try {
+    localStorage.setItem(checklistStorageKey,JSON.stringify({plan:checklistPlan,checked:[...checkedCartItems]}));
+  } catch {}
+}
+
+function renderCartCheck(name,product,units){
+  const key=cartItemKey(name,product,units);
+  return `<label class="cart-check"><input type="checkbox" value="${key}" aria-label="${name} 담았어요"${checkedCartItems.has(key) ? ' checked' : ''}>담았어요</label>`;
+}
+
+function updateCartProgress(){
+  $('cart-progress').textContent=currentCartItems.size
+    ? `${currentCartItems.size}개 중 ${checkedCartItems.size}개 담음`
+    : '살 상품 없음';
 }
 function purchaseDetails(name,product,units){
   const basis={참치통조림:'고형량',달걀:'껍데기 제외 중량'}[name]??'계산 중량';
@@ -2335,7 +2440,8 @@ function renderIngredient(row, resetComparisons) {
     </li>`;
   }).join('');
   const expanded=!resetComparisons && $('compare-'+i)?.open;
-  return `<div class="product-options"><strong>${row.n}</strong>
+  return `<li class="product-options cart-item">
+    <div class="cart-item-heading"><strong>${row.n}</strong>${renderCartCheck(row.n,row.product,row.units)}</div>
     <p>필요 ${row.u}g (보유분 ${Math.min(row.h,row.u)}g + 구매분 ${Math.max(0,row.u-row.h)}g) · 보유 ${row.h}g · 남음 ${row.l}g</p>
     <div class="row"><span>
       <small class="featured-product-kicker">${manual?'선택한 상품':'추천 상품'}</small>
@@ -2349,13 +2455,13 @@ function renderIngredient(row, resetComparisons) {
       ${alternatives?`<ul>${alternatives}</ul>`:''}
       ${manual?`<button type="button" onclick="selectPack(${i},null)">자동 추천으로 돌아가기</button>`:''}
     </details>`:''}
-    ${renderReserveControls(row,i)}</div>`;
+    ${renderReserveControls(row,i)}</li>`;
 }
 
 function renderShoppingIngredients(e, resetComparisons){
   const purchases=e.rows.filter(row=>row.units>0);
   return purchases.length
-    ? purchases.map(row=>renderIngredient(row,resetComparisons)).join('')
+    ? `<ul class="cart-items">${purchases.map(row=>renderIngredient(row,resetComparisons)).join('')}</ul>`
     : '<p class="muted">추가로 살 주재료가 없어요.</p>';
 }
 
@@ -2449,18 +2555,14 @@ function renderPurchaseBar(e, showStockRate) {
   </ul>`;
 }
 
-function renderStats(e, showStockRate) {
-  return `<div class="stats">
-    <div class="stat purchase-stat">
+function renderCartSummary(e, showStockRate) {
+  return `<div class="stat purchase-stat">
       <div class="purchase-rates">
         <span>소진율 ${purchasePercent(e.usedFromPurchase,e.purchased)}</span>
         ${showStockRate && e.purchased ? `<span id="stock-rate">+ 비축률 ${purchasePercent(e.reservedFromPurchase,e.purchased)}</span>` : ''}
       </div>
       <small>${e.purchased ? `새로 살 ${e.purchased.toLocaleString()}g 중 ${e.usedFromPurchase.toLocaleString()}g 사용 예정` : '새로 살 주재료 없음'}</small>
-      ${renderPurchaseBar(e, showStockRate)}</div>
-    <div class="stat"><small>주재료 잔량</small><b>${e.left}g</b>${e.reserved ? `<small>비축 ${e.reserved}g 포함</small>` : ''}</div>
-    <div class="stat"><small>총 예상 비용</small><b>${e.cost.toLocaleString()}원</b></div>
-  </div>`;
+      ${renderPurchaseBar(e, showStockRate)}</div>`;
 }
 
 function applyMealPlan(result){
@@ -2512,7 +2614,37 @@ function applyVariedAlternative(){
   render(true);
 }
 
-function render(resetComparisons=false){const e=evaluate(plan);const pantryOpen=$('pantry-check')?.open??false;$('result').innerHTML=`<section><div class="row"><h2>나의 식단</h2><small>${plan.length}끼 · 1인분</small></div>${renderStats(e, e.rows.some(row=>reservedNames.has(row.n)))}${diversityNote(e)}${plan.map((id,j)=>`<div class="meal"><small>MEAL ${j+1}</small><div class="row"><strong>${R[id].name}</strong><div>${j===0?'<span class="tag">고정 메뉴</span>':`<button onclick="toggleLock(${j})">${locked[j]?'고정 해제':'고정'}</button> <button onclick="alternatives(${j})">변경</button>`}</div></div><small>${R[id].minutes}분</small><details><summary class="muted">레시피 보기</summary>${recipe(R[id])}</details>${j===1 && secondMenuChange?`<p id="second-menu-change" class="muted second-menu-change" tabindex="-1" role="status">${secondMenuChange}</p>`:''}<div id="alt${j}"></div></div>`).join('')}<button class="primary" onclick="reopt()">고정 메뉴 유지하고 다시 최적화</button></section><section><h2>장보기 리스트</h2><div class="shopping-group"><h3>주재료</h3>${renderShoppingIngredients(e,resetComparisons)}${renderProductComparison(e)}</div>${renderPantry(pantryForPlan(plan),pantryOpen)}<div class="shopping-total"><strong>총 예상 비용</strong><strong>${e.cost.toLocaleString()}원</strong></div><p class="muted shopping-subtotal">주재료 ${(e.mainCost-e.knownShipping).toLocaleString()}원 + 기본 재료 ${(e.cost-e.mainCost).toLocaleString()}원${e.knownShipping?` + 확인된 배송비 ${e.knownShipping.toLocaleString()}원`:''} · 미확인 배송비 제외</p></section><section><h2>식재료 사용 현황</h2>${e.rows.map(renderIngredientUsage).join('')}</section>`;}
+function render(resetComparisons=false){
+  const e=evaluate(plan);
+  const pantry=pantryForPlan(plan);
+  const pantryOpen=$('pantry-check')?.open??true;
+  const showStockRate=e.rows.some(row=>reservedNames.has(row.n));
+  syncChecklist(e,pantry);
+  $('cart-summary').innerHTML=renderCartSummary(e,showStockRate);
+  $('cart-list').innerHTML=`<div class="shopping-group"><h3>주재료</h3>
+    ${renderShoppingIngredients(e,resetComparisons)}${renderProductComparison(e)}
+    </div>${renderPantry(pantry,pantryOpen)}
+    <div class="stats">
+      <div class="stat"><small>주재료 잔량</small><b>${e.left}g</b>${e.reserved ? `<small>비축 ${e.reserved}g 포함</small>` : ''}</div>
+      <div class="stat"><small>총 예상 비용</small><b>${e.cost.toLocaleString()}원</b></div>
+    </div>
+    <p class="muted shopping-subtotal">주재료 ${(e.mainCost-e.knownShipping).toLocaleString()}원 + 기본 재료 ${(e.cost-e.mainCost).toLocaleString()}원${e.knownShipping ? ` + 확인된 배송비 ${e.knownShipping.toLocaleString()}원` : ''} · 미확인 배송비 제외</p>`;
+  $('ingredient-usage').innerHTML=e.rows.map(renderIngredientUsage).join('');
+  $('meal-count-summary').textContent=`${plan.length}끼 · 1인분`;
+  $('recipe-list').innerHTML=diversityNote(e)+plan.map((id,j)=>{
+    const open=$('recipe-details-'+id)?.open??(j===0);
+    return `<div class="meal"><small>MEAL ${j+1}</small>
+      <div class="row"><strong>${R[id].name}</strong><div>
+        ${j===0 ? '<span class="tag">고정 메뉴</span>' : `<button type="button" onclick="toggleLock(${j})">${locked[j]?'고정 해제':'고정'}</button> <button type="button" onclick="alternatives(${j})">변경</button>`}
+      </div></div><small>${R[id].minutes}분</small>
+      <details id="recipe-details-${id}"${open ? ' open' : ''}><summary class="muted">레시피 보기</summary>${recipe(R[id])}</details>
+      ${j===1 && secondMenuChange ? `<p id="second-menu-change" class="muted second-menu-change" tabindex="-1" role="status">${secondMenuChange}</p>` : ''}
+      <div id="alt${j}"></div>
+    </div>`;
+  }).join('');
+  updateCartProgress();
+}
+
 function toggleLock(j){locked[j]=!locked[j];efficiencyReference=variedAlternative=undefined;render()}
 function afterChange(j,i){
   const keep=plan.map((id,k)=>k===j?i:id);
@@ -2558,6 +2690,26 @@ function replaceMeal(j,i) {
   render(true);
 }
 function reopt(){applyMealPlan(fixedMenuRecommendation());secondMenuChange='';render()}
+
+const mealSteps=['search','recipes','cart'];
+let mealStep='search';
+function openMealStep(step,push=true){
+  if(!plan.length || !mealSteps.includes(step)) step='search';
+  if(push && mealStep!==step) history.pushState({leftMealStep:step},'');
+  mealStep=step;
+  for(const id of mealSteps){
+    $(id+'-view').hidden=id!==step;
+    if(id===step) $(id+'-step').setAttribute('aria-current','step');
+    else $(id+'-step').removeAttribute('aria-current');
+  }
+  $('cart-footnote').hidden=step!=='cart';
+  const heading=$(step+'-heading');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'center'});
+}
+
+history.replaceState({leftMealStep:'search'},'');
+window.addEventListener('popstate',event=>openMealStep(event.state?.leftMealStep,false));
 $('membership').value=membership;
 updatePlanButton();
 $('membership').addEventListener('change',event=>{
@@ -2570,5 +2722,16 @@ $('membership').addEventListener('change',event=>{
   read();
   render(true);
 });
-$('go').onclick=()=>{if(!membership || $('first').value==='') return;secondMenuChange='';selectedPacks.clear();reservedNames.clear();read();let first=Number($('first').value);let e=optimize(Number($('meal-count').value),[first]);applyMealPlan(e);locked=plan.map((_,j)=>j===0);render(true);$('result').scrollIntoView({behavior:'smooth'})};$('library').innerHTML=R.map(r=>`<details style="padding:10px 0;border-bottom:1px solid #eee"><summary>${r.name} · ${r.minutes}분${r.type==='side'?' · 반찬':''}</summary>${recipe(r)}</details>`).join('');
+$('go').onclick=()=>{
+  if(!membership || $('first').value==='') return;
+  secondMenuChange='';
+  selectedPacks.clear();
+  reservedNames.clear();
+  read();
+  applyMealPlan(optimize(Number($('meal-count').value),[Number($('first').value)]));
+  locked=plan.map((_,j)=>j===0);
+  render(true);
+  openMealStep('recipes');
+};
+$('library').innerHTML=R.map(r=>`<details style="padding:10px 0;border-bottom:1px solid #eee"><summary>${r.name} · ${r.minutes}분${r.type==='side'?' · 반찬':''}</summary>${recipe(r)}</details>`).join('');
 </script></html>
