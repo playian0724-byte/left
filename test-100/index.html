@@ -117,8 +117,9 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .recipe-steps p{margin:2px 0 0}
 
 </style><main><small>레시피 100개 테스트</small><h1>left.</h1><p>먹고 싶은 건 먹고, 남는 건 없게.</p>
-<div class="main-tabs" id="main-tabs" role="tablist" aria-label="식단과 보관 재료">
+<div class="main-tabs" id="main-tabs" role="tablist" aria-label="주 메뉴">
   <button type="button" role="tab" id="meal-tab" aria-controls="meal-panel" aria-selected="true">식단·장보기</button>
+  <button type="button" role="tab" id="library-tab" aria-controls="library-panel" aria-selected="false" tabindex="-1">레시피 모음</button>
   <button type="button" role="tab" id="stock-tab" aria-controls="stock-panel" aria-selected="false" tabindex="-1">보관 재료</button>
 </div>
 <div id="meal-panel" role="tabpanel" aria-labelledby="meal-tab" tabindex="0">
@@ -136,7 +137,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
   <option value="wow">와우 회원이에요</option>
 </select>
 <p id="delivery-help" class="muted">회원 여부에 맞춰 장보기 상품을 추천해요.</p>
-</section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section><section><h2>레시피 100개</h2><div id="library"></div></section>
+</section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section>
 </div>
 <div id="result">
   <div id="recipes-view" hidden>
@@ -170,6 +171,9 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
     <section><h2>식재료 사용 현황</h2><div id="ingredient-usage"></div></section>
   </div>
 </div><p class="muted" id="cart-footnote" hidden>예상 비용은 상품 참고가와 확인된 주재료 배송비로 계산해요. 실제 배송비와 합배송은 쿠팡에서 확인해 주세요. 검색 링크는 선택한 규격의 상품을 직접 확인해 주세요. 소진율과 비축률은 이번에 구매할 주재료 무게를 기준으로 계산해요. 집에 있는 재료부터 사용해요. 레시피 100개의 1인분 분량과 조리법을 문헌으로 검토했어요. 조리 시간은 예상치이며 실제 조리는 확인 전이에요.</p></div>
+<div id="library-panel" role="tabpanel" aria-labelledby="library-tab" tabindex="0" hidden>
+  <section><h2>레시피 100개</h2><div id="library"></div></section>
+</div>
 <div id="stock-panel" role="tabpanel" aria-labelledby="stock-tab" tabindex="0" hidden>
   <section><h2>보관 재료</h2><div id="saved-stock"></div></section>
 </div>
@@ -2539,13 +2543,14 @@ function renderSavedStock(){
     : '<p class="muted">저장한 재료가 없어요. 조리 후 남은 양을 저장하면 여기에 보여요.</p>';
 }
 
+const mainTabs=[...$('main-tabs').querySelectorAll('[role="tab"]')];
+
 function activateMainTab(tab){
-  for(const id of ['meal','stock']){
-    const button=$(id+'-tab');
+  for(const button of mainTabs){
     const selected=button===tab;
     button.setAttribute('aria-selected',String(selected));
     button.tabIndex=selected ? 0 : -1;
-    $(id+'-panel').hidden=!selected;
+    $(button.getAttribute('aria-controls')).hidden=!selected;
   }
   tab.focus();
 }
@@ -2558,8 +2563,12 @@ $('main-tabs').addEventListener('keydown',event=>{
   const tab=event.target.closest('[role="tab"]');
   if(!tab || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
   event.preventDefault();
-  const meal=event.key==='Home' || (event.key!=='End' && tab.id==='stock-tab');
-  activateMainTab($(meal ? 'meal-tab' : 'stock-tab'));
+  const last=mainTabs.length-1;
+  let next=mainTabs.indexOf(tab);
+  if(event.key==='Home') next=0;
+  else if(event.key==='End') next=last;
+  else next=(next+(event.key==='ArrowRight' ? 1 : last))%mainTabs.length;
+  activateMainTab(mainTabs[next]);
 });
 renderSavedStock();
 function purchasePercent(grams, purchased) {
