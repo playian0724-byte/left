@@ -136,7 +136,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
   <option value="wow">와우 회원이에요</option>
 </select>
 <p id="delivery-help" class="muted">회원 여부에 맞춰 장보기 상품을 추천해요.</p>
-</section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">장보기 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section><section><h2>레시피 100개</h2><div id="library"></div></section>
+</section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section><section><h2>레시피 100개</h2><div id="library"></div></section>
 </div>
 <div id="result">
   <div id="recipes-view" hidden>
@@ -148,7 +148,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
       <div class="row"><h2 id="recipes-heading" tabindex="-1">나의 식단과 레시피</h2><small id="meal-count-summary"></small></div>
       <div class="recipe-priority" role="group" aria-label="최적화 우선순위">
         <button type="button" id="priority-waste" aria-pressed="true" onclick="changePriority('waste')">주재료 소진</button>
-        <button type="button" id="priority-cost" aria-pressed="false" onclick="changePriority('cost')">비용 최소</button>
+        <button type="button" id="priority-cost" aria-pressed="false" onclick="changePriority('cost')">주재료 비용 최소</button>
       </div>
       <div id="recipe-summary" aria-live="polite"></div>
       <div class="purchase-cost" aria-live="polite"><strong>예상 장보기 비용</strong><b id="recipe-cost-breakdown"></b></div>
@@ -1908,10 +1908,10 @@ function chooseRecipe(position,id){
   }
   locked[position]=true;
   const current=evaluate(plan);
-  const price=current.cost-old.cost;
+  const price=optimizationCost(current)-optimizationCost(old);
   const leftover=unusedPurchases(current)-unusedPurchases(old);
   const signed=value=>(value>0?'+':'')+value.toLocaleString();
-  secondMenuChange=`메뉴 2 고정 · 예상 구매비 ${signed(price)}원 · 새로 산 주재료 잔량 ${signed(leftover)}g`;
+  secondMenuChange=`메뉴 2 고정 · ${optimizationCostLabel()} ${signed(price)}원 · 새로 산 주재료 잔량 ${signed(leftover)}g`;
   render(true);
   $('second-menu-change')?.focus({preventScroll:true});
 }
@@ -2026,11 +2026,15 @@ const useRate = meal => meal.usedFromPurchase/(meal.purchased||1);
 const diversityRateLimit = 0.04;
 const diversityWasteLimit = 100;
 const diversityBudget = {waste:2500,cost:500};
+const optimizationCost = meal => mode==='cost' ? meal.mainCost : meal.cost;
+const optimizationCostLabel = () => mode==='cost' ? '주재료 구매비' : '구매비';
+const optimizationNeedsPurchase = meal => mode==='cost' ? meal.purchased>0 : meal.hasPurchases;
 
 function similarEfficiency(candidate,reference){
-  return candidate.hasPurchases===reference.hasPurchases
+  const costAllowance=mode==='cost' ? 0 : diversityBudget.waste;
+  return optimizationNeedsPurchase(candidate)===optimizationNeedsPurchase(reference)
     && (Boolean(reference.purchased)===Boolean(candidate.purchased))
-    && candidate.cost<=reference.cost+diversityBudget[mode]
+    && optimizationCost(candidate)<=optimizationCost(reference)+costAllowance
     && unusedPurchases(candidate)<=unusedPurchases(reference)+diversityWasteLimit
     && useRate(candidate)+diversityRateLimit+1e-9>=useRate(reference);
 }
@@ -2061,12 +2065,12 @@ function chooseRecommendation(candidates,reference=candidates[0]){
 
   const repeats=repeatPenalty(choice.ids);
   const alternatives=candidates
-    .filter(candidate=>candidate.hasPurchases===choice.hasPurchases
+    .filter(candidate=>optimizationNeedsPurchase(candidate)===optimizationNeedsPurchase(choice)
       && Boolean(candidate.purchased)===Boolean(choice.purchased)
       && repeatPenalty(candidate.ids)<repeats)
     .map(candidate=>{
       const avoided=repeats-repeatPenalty(candidate.ids);
-      const cost=Math.max(0,candidate.cost-choice.cost)/diversityBudget[mode];
+      const cost=Math.max(0,optimizationCost(candidate)-optimizationCost(choice))/diversityBudget[mode];
       const rate=Math.max(0,useRate(choice)-useRate(candidate))/diversityRateLimit;
       const waste=Math.max(0,unusedPurchases(candidate)-unusedPurchases(choice))/diversityWasteLimit;
       return {candidate,tradeoff:(1+cost+rate+waste)/avoided};
@@ -2075,8 +2079,8 @@ function chooseRecommendation(candidates,reference=candidates[0]){
 }
 
 function compareMeals(a,b,priority) {
-  const purchaseOrder=Number(a.hasPurchases)-Number(b.hasPurchases);
-  const costOrder=a.cost-b.cost;
+  const purchaseOrder=Number(optimizationNeedsPurchase(a))-Number(optimizationNeedsPurchase(b));
+  const costOrder=optimizationCost(a)-optimizationCost(b);
   const wasteOrder=unusedPurchases(a)-unusedPurchases(b);
   const rateOrder=useRate(b)-useRate(a);
   if(priority==='cost') return costOrder || wasteOrder || rateOrder || purchaseOrder;
@@ -2162,7 +2166,8 @@ function optimize(count,fixed,reserves=reservedNames,selections=selectedPacks,in
   const reference=efficient[0];
   if(!repeatPenalty(reference.ids)) return reference;
   const varied=searchBeam(count,fixed,score,cheap,true);
-  return chooseRecommendation([...efficient,...varied],reference);
+  const finalists=[...efficient,...varied];
+  return mode==='cost' ? chooseRecommendation(finalists.sort(compare)) : chooseRecommendation(finalists,reference);
 }
 
 function searchBeam(count,fixed,score,cheap,includeVariety){
@@ -2602,11 +2607,11 @@ function applyMealPlan(result){
 function planDifferences(current,reference){
   const signed=value=>(value>0?'+':'')+value.toLocaleString();
   const rate=Math.round((useRate(current)-useRate(reference))*1000)/10;
-  const cost=current.cost-reference.cost;
+  const cost=optimizationCost(current)-optimizationCost(reference);
   const waste=unusedPurchases(current)-unusedPurchases(reference);
   return [
     rate ? `소진율 ${signed(rate)}%p` : '',
-    cost ? `구매비 ${signed(cost)}원` : '',
+    cost ? `${optimizationCostLabel()} ${signed(cost)}원` : '',
     waste ? `구매 재료 잔량 ${signed(waste)}g` : ''
   ].filter(Boolean).join(' · ');
 }
@@ -2720,7 +2725,7 @@ function alternatives(j){
   const manual=j===1?`<details><summary>전체 레시피에서 고르기</summary>${renderRecipeSearch(j)}</details>`:'';
   $('alt'+j).innerHTML=manual+`<p class="muted">추천 메뉴 · 앞선 메뉴와 고정 메뉴 유지</p>`+choices.map(option=>`
     <button class="alt" onclick="replaceMeal(${j},${option.i})"><b>${R[option.i].name}</b><br>
-      <small>소진율 ${purchasePercent(option.usedFromPurchase,option.purchased)} · 새로 산 주재료 잔량 ${unusedPurchases(option)}g · 구매비 변화 ${(option.cost-old.cost).toLocaleString()}원</small>
+      <small>소진율 ${purchasePercent(option.usedFromPurchase,option.purchased)} · 새로 산 주재료 잔량 ${unusedPurchases(option)}g · ${optimizationCostLabel()} 변화 ${(optimizationCost(option)-optimizationCost(old)).toLocaleString()}원</small>
       ${option.ids.length>j+1?`<br><small>이후 ${option.ids.slice(j+1).map(id=>R[id].name).join(' → ')}</small>`:''}
     </button>`).join('');
 }
