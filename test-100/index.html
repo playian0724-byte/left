@@ -47,7 +47,7 @@ label.cart-check{display:inline-flex;align-items:center;gap:7px;min-height:36px;
 .saved-stock-list b{font-variant-numeric:tabular-nums}
 
 .shopping-group{margin:18px 0 0}
-.shopping-group h3{font-size:15px;margin:0 0 8px}
+.shopping-group>summary{cursor:pointer;font-size:15px;font-weight:700;padding:8px 0}
 .shopping-group .row{padding:6px 0}
 .pantry-check{margin-top:16px;border-top:1px solid #e2e4db;padding-top:14px}
 .pantry-check summary{font-size:14px;font-weight:700}
@@ -2617,13 +2617,14 @@ function applyVariedAlternative(){
 function render(resetComparisons=false){
   const e=evaluate(plan);
   const pantry=pantryForPlan(plan);
+  const ingredientsOpen=$('main-ingredients')?.open??true;
   const pantryOpen=$('pantry-check')?.open??true;
   const showStockRate=e.rows.some(row=>reservedNames.has(row.n));
   syncChecklist(e,pantry);
   $('cart-summary').innerHTML=renderCartSummary(e,showStockRate);
-  $('cart-list').innerHTML=`<div class="shopping-group"><h3>주재료</h3>
+  $('cart-list').innerHTML=`<details id="main-ingredients" class="shopping-group"${ingredientsOpen ? ' open' : ''}><summary>주재료</summary>
     ${renderShoppingIngredients(e,resetComparisons)}${renderProductComparison(e)}
-    </div>${renderPantry(pantry,pantryOpen)}
+    </details>${renderPantry(pantry,pantryOpen)}
     <div class="stats">
       <div class="stat"><small>주재료 잔량</small><b>${e.left}g</b>${e.reserved ? `<small>비축 ${e.reserved}g 포함</small>` : ''}</div>
       <div class="stat"><small>총 예상 비용</small><b>${e.cost.toLocaleString()}원</b></div>
