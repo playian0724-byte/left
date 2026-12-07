@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>left. — 100개 레시피 테스트</title><style>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>left. — 100개 레시피 테스트</title><link rel="stylesheet" href="./theme-covers.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#252b23;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif}main{max-width:760px;margin:auto;padding:28px 20px 70px}h1{font-size:64px;letter-spacing:-5px;margin:15px 0 0;color:#254b35}h2{font-size:19px;margin:0 0 16px}p{line-height:1.6}small,.muted{color:#697368;font-size:13px}section{background:#fff;border:1px solid #e2e4db;border-radius:20px;padding:20px;margin:20px 0}label{display:block;font-size:13px;margin:12px 0 6px}select,input,button{font:inherit;border-radius:10px;border:1px solid #d9ded3;padding:12px;background:white;color:inherit}select{width:100%}button{cursor:pointer}button.primary{background:#254b35;color:white;border:0;width:100%;margin-top:18px;font-weight:700}button:disabled{opacity:.4} .row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{background:#eaf0e5;border-radius:12px;padding:12px}.stat b{display:block;font-size:24px;margin-top:6px}.meal{padding:16px 0;border-bottom:1px solid #eee}.meal:last-child{border:0}.meal strong{font-size:18px}.bar{height:7px;background:#eadcc2;border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:#668b6a}.item{display:grid;grid-template-columns:1fr 82px 92px 82px;gap:6px;align-items:center;font-size:13px;margin:8px 0}.item input{width:100%;padding:8px}.alt{display:block;width:100%;text-align:left;margin:6px 0}.tag{font-size:11px;color:#55705b}details summary{cursor:pointer} .hidden{display:none} @media(max-width:420px){.stat b{font-size:19px}.item{grid-template-columns:1fr 64px 72px 64px}.item input{padding:6px}.stat{padding:9px}}
 
 .stat.purchase-stat{grid-column:1/-1;padding:14px}
@@ -107,6 +107,19 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .recipe-search-results{display:grid;gap:4px}
 .recipe-search-results:not(:empty){margin-top:8px}
 .recipe-search-results button{text-align:left}
+.theme-picker{margin:22px 0 18px}
+.theme-picker h3{margin:0 0 10px;font-size:16px;color:#254b35}
+.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.theme-card{display:flex;flex-direction:column;width:100%;gap:0;padding:0;overflow:hidden;text-align:left;border-color:#dbe1d7;background:#f8f9f5}
+.theme-cover{display:block;width:100%;aspect-ratio:1;background-color:#dbe1d7;background-size:300% 200%;background-repeat:no-repeat}
+.theme-label{display:block;padding:8px 10px;font-weight:700;font-size:14px;overflow-wrap:normal;word-break:keep-all}
+.theme-card[aria-expanded="true"]{border-color:#407552;background:#eaf0e5;box-shadow:0 0 0 1px #407552}
+.theme-card:focus-visible{outline:2px solid #254b35;outline-offset:2px}
+.theme-results{margin-top:12px;padding:12px;background:#f4f6ef;border-radius:10px}
+.theme-results h4{margin:0;font-size:14px}
+.theme-results button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.theme-results small{white-space:nowrap}
+@media(max-width:480px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .second-menu-change,.diversity-note{margin:12px 0 6px}
 .diversity-note summary{font-size:14px}
 .recipe-content{padding:8px 0}
@@ -137,7 +150,16 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
   <option value="wow">와우 회원이에요</option>
 </select>
 <p id="delivery-help" class="muted">회원 여부에 맞춰 장보기 상품을 추천해요.</p>
-</section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div><input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section>
+</section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div>
+<div class="theme-picker">
+  <h3>테마로 고르기</h3>
+  <div class="theme-grid" id="theme-grid"></div>
+  <div class="theme-results" id="theme-results" hidden>
+    <h4 id="theme-result-title" tabindex="-1"></h4>
+    <div class="recipe-search-results" id="theme-recipes"></div>
+  </div>
+</div>
+<input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section>
 </div>
 <div id="result">
   <div id="recipes-view" hidden>
@@ -1924,6 +1946,37 @@ function updatePlanButton(){
 }
 $('first-picker').innerHTML=renderRecipeSearch(0);
 $('first').value='';
+
+const recipeThemes=[
+  {title:'15분컷 간단요리',recipes:['달걀볶음밥','참치마요 덮밥','김치볶음밥','돼지고기 덮밥']},
+  {title:'해장 땡기는 날',recipes:['순두부 김치국밥','감자달걀국','당근대파 달걀국밥','돼지고기 김치 우동']},
+  {title:'뜨끈한 국물 한 그릇',recipes:['순두부찌개','된장찌개','닭개장풍 국밥','김치찌개']},
+  {title:'밥 위에 얹으면 한 끼',recipes:['오야코동','돼지고기 소보로덮밥','두부 달걀덮밥','애호박달걀덮밥']},
+  {title:'매콤한 게 당기는 날',recipes:['애호박 돼지고기 짜글이','닭갈비','마파두부','고추장 소보로 볶음밥']},
+  {title:'집에서 분위기 내는 날',recipes:['베이컨 양파 크림파스타','닭고기 감자 크림그라탱','버섯 크림리조또','다진 돼지고기 토마토파스타']},
+];
+
+$('theme-grid').innerHTML=recipeThemes.map(({title},i)=>`<button type="button" class="theme-card" id="theme-${i}" aria-expanded="false" aria-controls="theme-results" onclick="toggleRecipeTheme(${i})">
+  <span class="theme-cover" style="background-position:${i%3*50}% ${i<3 ? 0 : 100}%" aria-hidden="true"></span><span class="theme-label">${title}</span>
+</button>`).join('');
+
+function toggleRecipeTheme(i){
+  const button=$('theme-'+i);
+  const expanded=button.getAttribute('aria-expanded')!=='true';
+  recipeThemes.forEach((_,index)=>$('theme-'+index).setAttribute('aria-expanded',String(expanded && index===i)));
+  const results=$('theme-results');
+  results.hidden=!expanded;
+  if(!expanded) return;
+  const theme=recipeThemes[i];
+  const heading=$('theme-result-title');
+  heading.textContent=theme.title;
+  $('theme-recipes').innerHTML=theme.recipes.map(name=>mealIDs.find(id=>R[id].name===name))
+    .filter(id=>id!==undefined)
+    .map(id=>`<button type="button" onclick="chooseRecipe(0,${id})"><span>${R[id].name}</span><small>${R[id].minutes}분</small></button>`).join('');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'nearest'});
+}
+
 function defaultPack(n) {
   const first = catalog[n]?.[0];
   const [grams,price] = packs[n];
