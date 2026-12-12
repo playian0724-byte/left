@@ -137,6 +137,8 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 .recipe-steps li::marker{font-weight:700;color:#254b35}
 .recipe-steps p{margin:2px 0 0}
 
+.recipe-tags .tag{background:#eef3ea;border-radius:6px;padding:3px 7px;font-size:12px}
+.recipe-tags{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 6px}
 </style><main><small>완전 베타 테스트!</small><h1>최소의 장보기</h1><p>먹고 싶은 요리, 효율적인 장보기</p>
 <p class="muted">먹고 싶은 요리 하나를 고르면, 같은 재료를 쓸 수 있는 다음 끼니까지 추천해요.</p>
 <div class="main-tabs" id="main-tabs" role="tablist" aria-label="주 메뉴">
@@ -2442,7 +2444,148 @@ function similarEfficiency(candidate,reference){
     && useRate(candidate)+diversityRateLimit+1e-9>=useRate(reference);
 }
 
+// Taste intensities (0–3): heat, sweetness, acidity, nuttiness, umami, richness.
+const profiles={
+  R001: {"form": "찌개", "taste": [2, 0, 2, 0, 3, 2], "sauces": ["김치", "고춧가루"], "method": "끓이기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": false}, // 김치찌개
+  R002: {"form": "볶음", "taste": [2, 2, 0, 1, 3, 2], "sauces": ["고추장", "간장"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 제육볶음
+  R003: {"form": "조림", "taste": [1, 1, 0, 1, 2, 1], "sauces": ["간장", "고춧가루"], "method": "조리기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": true}, // 두부조림
+  R004: {"form": "찌개", "taste": [0, 0, 0, 1, 3, 1], "sauces": ["된장"], "method": "끓이기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": false}, // 된장찌개
+  R005: {"form": "조림", "taste": [2, 1, 0, 1, 3, 2], "sauces": ["두반장", "간장"], "method": "조리기", "protein": "두부", "cuisine": "중식", "level": "중급", "onePan": false}, // 마파두부
+  R006: {"form": "덮밥", "taste": [0, 2, 0, 1, 3, 2], "sauces": ["간장"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 돼지고기 덮밥
+  R007: {"form": "볶음밥", "taste": [1, 1, 2, 1, 3, 2], "sauces": ["김치", "간장"], "method": "볶기", "protein": "가공육", "cuisine": "한식", "level": "초급", "onePan": false}, // 김치볶음밥
+  R008: {"form": "찌개", "taste": [2, 0, 2, 0, 3, 1], "sauces": ["김치", "고춧가루"], "method": "끓이기", "protein": "생선", "cuisine": "한식", "level": "초급", "onePan": false}, // 참치김치찌개
+  R009: {"form": "찌개", "taste": [2, 0, 0, 1, 3, 2], "sauces": ["고춧가루", "국간장"], "method": "끓이기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": false}, // 순두부찌개
+  R010: {"form": "카레", "taste": [1, 1, 0, 1, 3, 2], "sauces": ["카레"], "method": "끓이기", "protein": "소", "cuisine": "한식", "level": "초급", "onePan": false}, // 카레라이스
+  R011: {"form": "볶음", "taste": [0, 1, 0, 1, 1, 2], "sauces": ["소금"], "method": "볶기", "protein": "채소", "cuisine": "한식", "level": "초급", "onePan": true}, // 감자채볶음
+  R012: {"form": "국", "taste": [0, 0, 0, 1, 2, 1], "sauces": ["국간장"], "method": "끓이기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": false}, // 감자달걀국
+  R013: {"form": "볶음밥", "taste": [0, 1, 0, 2, 2, 2], "sauces": ["간장"], "method": "볶기", "protein": "달걀", "cuisine": "중식", "level": "초급", "onePan": true}, // 달걀볶음밥
+  R014: {"form": "덮밥", "taste": [0, 2, 0, 1, 3, 1], "sauces": ["간장", "미림"], "method": "조리기", "protein": "닭", "cuisine": "일식", "level": "초급", "onePan": false}, // 오야코동
+  R015: {"form": "볶음", "taste": [3, 2, 0, 1, 3, 2], "sauces": ["고추장", "고춧가루"], "method": "볶기", "protein": "닭", "cuisine": "한식", "level": "중급", "onePan": true}, // 닭갈비
+  R016: {"form": "조림", "taste": [0, 2, 0, 1, 3, 2], "sauces": ["간장"], "method": "조리기", "protein": "닭", "cuisine": "한식", "level": "중급", "onePan": false}, // 닭간장조림
+  R017: {"form": "전", "taste": [0, 1, 0, 2, 1, 2], "sauces": ["소금"], "method": "부치기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": true}, // 양배추 달걀전
+  R018: {"form": "볶음", "taste": [0, 1, 0, 1, 3, 2], "sauces": ["간장"], "method": "볶기", "protein": "가공육", "cuisine": "한식", "level": "초급", "onePan": true}, // 양배추 베이컨볶음
+  R019: {"form": "볶음", "taste": [0, 0, 0, 1, 3, 2], "sauces": ["굴소스", "간장"], "method": "볶기", "protein": "돼지", "cuisine": "중식", "level": "초급", "onePan": true}, // 숙주 돼지고기볶음
+  R020: {"form": "덮밥", "taste": [0, 0, 0, 1, 2, 1], "sauces": ["간장"], "method": "볶기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": true}, // 숙주 달걀덮밥
+  R021: {"form": "볶음", "taste": [0, 1, 0, 1, 1, 1], "sauces": ["소금"], "method": "볶기", "protein": "채소", "cuisine": "한식", "level": "초급", "onePan": true}, // 애호박볶음
+  R022: {"form": "전", "taste": [0, 1, 0, 2, 1, 2], "sauces": ["소금"], "method": "부치기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": true}, // 애호박전
+  R023: {"form": "파스타", "taste": [0, 1, 0, 3, 3, 3], "sauces": ["크림"], "method": "끓이기", "protein": "해산물", "cuisine": "이탈리아식", "level": "중급", "onePan": false}, // 버섯 크림파스타 (새우)
+  R024: {"form": "리조또", "taste": [0, 1, 0, 3, 3, 3], "sauces": ["크림"], "method": "끓이기", "protein": "소", "cuisine": "이탈리아식", "level": "중급", "onePan": false}, // 버섯 크림리조또
+  R025: {"form": "오믈렛", "taste": [0, 0, 0, 2, 2, 2], "sauces": ["소금"], "method": "부치기", "protein": "달걀", "cuisine": "서양식", "level": "중급", "onePan": true}, // 버섯 오믈렛
+  R026: {"form": "볶음", "taste": [0, 2, 1, 1, 2, 1], "sauces": ["토마토"], "method": "볶기", "protein": "달걀", "cuisine": "중식", "level": "초급", "onePan": true}, // 토마토 달걀볶음
+  R027: {"form": "파스타", "taste": [0, 1, 2, 1, 3, 2], "sauces": ["토마토"], "method": "끓이기", "protein": "닭", "cuisine": "이탈리아식", "level": "초급", "onePan": false}, // 토마토 닭고기 파스타
+  R028: {"form": "덮밥", "taste": [0, 1, 1, 2, 3, 2], "sauces": ["마요", "간장"], "method": "비비기", "protein": "생선", "cuisine": "퓨전", "level": "초급", "onePan": false}, // 참치마요 덮밥
+  R029: {"form": "덮밥", "taste": [0, 1, 0, 2, 2, 1], "sauces": ["간장", "미림"], "method": "조리기", "protein": "두부", "cuisine": "일식", "level": "초급", "onePan": true}, // 두부 달걀덮밥
+  R030: {"form": "볶음", "taste": [2, 1, 2, 1, 3, 2], "sauces": ["김치", "고춧가루"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 돼지고기 김치볶음
+  R031: {"form": "덮밥", "taste": [0, 2, 0, 1, 2, 1], "sauces": ["간장"], "method": "조리기", "protein": "달걀", "cuisine": "일식", "level": "초급", "onePan": true}, // 양파달걀덮밥
+  R032: {"form": "덮밥", "taste": [0, 1, 0, 1, 2, 1], "sauces": ["간장"], "method": "볶기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": true}, // 감자달걀덮밥
+  R033: {"form": "덮밥", "taste": [0, 1, 0, 2, 2, 1], "sauces": ["간장", "참기름"], "method": "볶기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": true}, // 당근달걀덮밥
+  R034: {"form": "달걀말이", "taste": [0, 1, 0, 2, 1, 1], "sauces": ["소금"], "method": "부치기", "protein": "달걀", "cuisine": "한식", "level": "중급", "onePan": true}, // 대파 달걀말이 정식
+  R035: {"form": "카레", "taste": [1, 1, 0, 1, 2, 1], "sauces": ["카레"], "method": "끓이기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": false}, // 양파달걀 카레밥
+  R036: {"form": "토스트", "taste": [0, 0, 0, 2, 1, 2], "sauces": ["소금"], "method": "굽기", "protein": "달걀", "cuisine": "퓨전", "level": "초급", "onePan": true}, // 대파달걀 토스트
+  R037: {"form": "오믈렛", "taste": [0, 1, 0, 2, 1, 2], "sauces": ["소금"], "method": "부치기", "protein": "달걀", "cuisine": "서양식", "level": "중급", "onePan": true}, // 감자양파 오믈렛
+  R038: {"form": "토스트", "taste": [0, 3, 1, 1, 2, 2], "sauces": ["케첩"], "method": "굽기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": false}, // 당근양배추 길거리토스트
+  R039: {"form": "구이", "taste": [0, 0, 0, 2, 3, 2], "sauces": ["소금"], "method": "굽기", "protein": "가공육", "cuisine": "서양식", "level": "초급", "onePan": true}, // 감자베이컨 달걀팬구이
+  R040: {"form": "국밥", "taste": [0, 1, 0, 1, 2, 0], "sauces": ["국간장"], "method": "끓이기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": false}, // 당근대파 달걀국밥
+  R041: {"form": "덮밥", "taste": [0, 2, 0, 2, 3, 2], "sauces": ["간장"], "method": "볶기", "protein": "돼지", "cuisine": "일식", "level": "초급", "onePan": true}, // 돼지고기 소보로덮밥
+  R042: {"form": "덮밥", "taste": [0, 0, 0, 2, 3, 2], "sauces": ["간장"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 돼지고기 두부달걀볶음덮밥
+  R043: {"form": "볶음밥", "taste": [2, 1, 0, 1, 3, 2], "sauces": ["고추장", "간장"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 고추장 소보로 볶음밥
+  R044: {"form": "파스타", "taste": [0, 1, 2, 1, 3, 2], "sauces": ["토마토"], "method": "끓이기", "protein": "돼지", "cuisine": "이탈리아식", "level": "초급", "onePan": false}, // 다진 돼지고기 토마토파스타
+  R045: {"form": "조림", "taste": [0, 2, 0, 1, 3, 2], "sauces": ["간장"], "method": "조리기", "protein": "돼지", "cuisine": "한식", "level": "중급", "onePan": false}, // 돼지고기 미트볼 감자조림
+  R046: {"form": "덮밥", "taste": [2, 1, 2, 1, 3, 2], "sauces": ["김치", "고추장"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 다진 돼지고기 김치덮밥
+  R047: {"form": "덮밥", "taste": [0, 1, 0, 1, 3, 2], "sauces": ["굴소스"], "method": "볶기", "protein": "돼지", "cuisine": "중식", "level": "초급", "onePan": true}, // 다진 돼지고기 양배추덮밥
+  R048: {"form": "카레", "taste": [1, 1, 0, 1, 3, 2], "sauces": ["카레"], "method": "끓이기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": false}, // 다진 돼지고기 감자카레
+  R049: {"form": "볶음밥", "taste": [0, 0, 0, 2, 3, 2], "sauces": ["간장"], "method": "볶기", "protein": "돼지", "cuisine": "중식", "level": "초급", "onePan": true}, // 돼지고기 숙주 볶음밥
+  R050: {"form": "찌개", "taste": [2, 1, 0, 1, 3, 2], "sauces": ["고추장", "간장"], "method": "끓이기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": false}, // 애호박 돼지고기 짜글이
+  R051: {"form": "덮밥", "taste": [0, 1, 0, 1, 2, 1], "sauces": ["간장"], "method": "볶기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": true}, // 애호박달걀덮밥
+  R052: {"form": "덮밥", "taste": [0, 1, 0, 1, 3, 1], "sauces": ["된장"], "method": "조리기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": true}, // 애호박 두부 된장덮밥
+  R053: {"form": "국물면", "taste": [0, 0, 0, 1, 2, 0], "sauces": ["국간장"], "method": "끓이기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": false}, // 애호박 달걀 국수
+  R054: {"form": "국밥", "taste": [0, 1, 0, 1, 3, 1], "sauces": ["된장"], "method": "끓이기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": false}, // 애호박 감자 된장국밥
+  R055: {"form": "덮밥", "taste": [1, 1, 2, 1, 2, 2], "sauces": ["김치", "간장"], "method": "볶기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": true}, // 두부 김치덮밥
+  R056: {"form": "볶음밥", "taste": [0, 1, 0, 2, 2, 2], "sauces": ["간장"], "method": "볶기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": true}, // 두부 당근 볶음밥
+  R057: {"form": "덮밥", "taste": [0, 1, 0, 2, 3, 1], "sauces": ["간장"], "method": "조리기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": true}, // 두부 양송이 간장덮밥
+  R058: {"form": "덮밥", "taste": [0, 0, 0, 2, 2, 1], "sauces": ["간장"], "method": "끓이기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": true}, // 순두부 달걀덮밥
+  R059: {"form": "국밥", "taste": [1, 0, 2, 0, 2, 1], "sauces": ["김치", "국간장"], "method": "끓이기", "protein": "두부", "cuisine": "한식", "level": "초급", "onePan": false}, // 순두부 김치국밥
+  R060: {"form": "비빔밥", "taste": [2, 1, 0, 2, 3, 2], "sauces": ["고추장", "참기름"], "method": "비비기", "protein": "생선", "cuisine": "한식", "level": "초급", "onePan": false}, // 애호박 참치 비빔밥
+  R061: {"form": "조림", "taste": [0, 2, 0, 1, 3, 2], "sauces": ["간장"], "method": "조리기", "protein": "닭", "cuisine": "한식", "level": "중급", "onePan": false}, // 닭감자 간장조림
+  R062: {"form": "카레", "taste": [1, 1, 0, 1, 3, 2], "sauces": ["카레"], "method": "끓이기", "protein": "닭", "cuisine": "한식", "level": "초급", "onePan": false}, // 닭고기 채소 카레
+  R063: {"form": "볶음면", "taste": [0, 1, 0, 1, 3, 2], "sauces": ["굴소스", "간장"], "method": "볶기", "protein": "닭", "cuisine": "중식", "level": "초급", "onePan": false}, // 닭고기 양배추 볶음우동
+  R064: {"form": "스튜", "taste": [0, 1, 2, 1, 3, 1], "sauces": ["토마토"], "method": "끓이기", "protein": "닭", "cuisine": "서양식", "level": "초급", "onePan": false}, // 닭토마토 스튜
+  R065: {"form": "볶음밥", "taste": [0, 1, 0, 2, 2, 2], "sauces": ["간장"], "method": "볶기", "protein": "닭", "cuisine": "한식", "level": "초급", "onePan": true}, // 닭고기 당근 볶음밥
+  R066: {"form": "덮밥", "taste": [0, 1, 0, 1, 3, 2], "sauces": ["간장"], "method": "볶기", "protein": "닭", "cuisine": "한식", "level": "초급", "onePan": true}, // 닭고기 버섯 간장덮밥
+  R067: {"form": "국밥", "taste": [2, 0, 0, 1, 3, 1], "sauces": ["고춧가루", "국간장"], "method": "끓이기", "protein": "닭", "cuisine": "한식", "level": "중급", "onePan": false}, // 닭개장풍 국밥
+  R068: {"form": "전골", "taste": [0, 0, 0, 1, 3, 1], "sauces": ["국간장"], "method": "끓이기", "protein": "닭", "cuisine": "한식", "level": "초급", "onePan": false}, // 닭고기 두부 전골밥
+  R069: {"form": "그라탱", "taste": [0, 1, 0, 3, 3, 3], "sauces": ["크림", "치즈"], "method": "굽기", "protein": "닭", "cuisine": "서양식", "level": "중급", "onePan": false}, // 닭고기 감자 크림그라탱
+  R070: {"form": "비빔밥", "taste": [2, 1, 0, 2, 3, 2], "sauces": ["고추장", "참기름"], "method": "비비기", "protein": "닭", "cuisine": "한식", "level": "중급", "onePan": false}, // 닭고기 애호박 비빔밥
+  R071: {"form": "볶음면", "taste": [0, 1, 0, 1, 3, 2], "sauces": ["간장", "굴소스"], "method": "볶기", "protein": "돼지", "cuisine": "중식", "level": "초급", "onePan": false}, // 돼지고기 숙주 볶음우동
+  R072: {"form": "찌개", "taste": [2, 1, 0, 1, 3, 2], "sauces": ["고추장", "간장"], "method": "끓이기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": false}, // 돼지고기 감자 짜글이
+  R073: {"form": "국밥", "taste": [0, 1, 0, 1, 3, 2], "sauces": ["된장"], "method": "끓이기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": false}, // 돼지고기 양배추 된장국밥
+  R074: {"form": "국물면", "taste": [1, 1, 2, 0, 3, 2], "sauces": ["김치", "국간장"], "method": "끓이기", "protein": "돼지", "cuisine": "퓨전", "level": "초급", "onePan": false}, // 돼지고기 김치 우동
+  R075: {"form": "볶음밥", "taste": [0, 1, 0, 2, 3, 2], "sauces": ["간장"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 돼지고기 당근 간장볶음밥
+  R076: {"form": "덮밥", "taste": [2, 2, 0, 1, 3, 2], "sauces": ["고추장", "간장"], "method": "볶기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": true}, // 돼지고기 애호박 고추장덮밥
+  R077: {"form": "카레", "taste": [1, 1, 0, 1, 3, 2], "sauces": ["카레"], "method": "끓이기", "protein": "돼지", "cuisine": "한식", "level": "초급", "onePan": false}, // 돼지고기 양송이 카레
+  R078: {"form": "볶음밥", "taste": [0, 1, 0, 2, 2, 2], "sauces": ["간장"], "method": "볶기", "protein": "달걀", "cuisine": "중식", "level": "초급", "onePan": true}, // 숙주 당근 달걀볶음밥
+  R079: {"form": "비빔밥", "taste": [2, 1, 0, 2, 2, 2], "sauces": ["고추장", "참기름"], "method": "비비기", "protein": "두부", "cuisine": "한식", "level": "중급", "onePan": false}, // 숙주 두부 비빔밥
+  R080: {"form": "전", "taste": [0, 2, 1, 2, 3, 3], "sauces": ["돈까스소스", "마요"], "method": "부치기", "protein": "가공육", "cuisine": "일식", "level": "중급", "onePan": true}, // 베이컨 양배추 오코노미야키
+  R081: {"form": "전", "taste": [0, 0, 0, 2, 3, 2], "sauces": ["소금"], "method": "부치기", "protein": "가공육", "cuisine": "한식", "level": "중급", "onePan": true}, // 베이컨 감자채전 정식
+  R082: {"form": "파스타", "taste": [0, 1, 0, 3, 3, 3], "sauces": ["크림"], "method": "끓이기", "protein": "가공육", "cuisine": "이탈리아식", "level": "초급", "onePan": false}, // 베이컨 양파 크림파스타
+  R083: {"form": "리조또", "taste": [0, 1, 0, 3, 3, 3], "sauces": ["크림"], "method": "끓이기", "protein": "가공육", "cuisine": "이탈리아식", "level": "중급", "onePan": false}, // 베이컨 양배추 크림리조또
+  R084: {"form": "파스타", "taste": [1, 1, 2, 1, 3, 2], "sauces": ["김치"], "method": "볶기", "protein": "가공육", "cuisine": "퓨전", "level": "초급", "onePan": false}, // 베이컨 김치파스타
+  R085: {"form": "볶음면", "taste": [0, 1, 0, 1, 3, 2], "sauces": ["굴소스", "간장"], "method": "볶기", "protein": "가공육", "cuisine": "중식", "level": "초급", "onePan": false}, // 베이컨 숙주 볶음우동
+  R086: {"form": "볶음밥", "taste": [1, 1, 2, 1, 3, 2], "sauces": ["김치", "간장"], "method": "볶기", "protein": "가공육", "cuisine": "한식", "level": "초급", "onePan": true}, // 베이컨 당근 김치볶음밥
+  R087: {"form": "수프", "taste": [0, 1, 2, 1, 3, 2], "sauces": ["토마토"], "method": "끓이기", "protein": "가공육", "cuisine": "서양식", "level": "초급", "onePan": false}, // 베이컨 양배추 토마토수프
+  R088: {"form": "수프", "taste": [0, 1, 0, 3, 3, 3], "sauces": ["크림"], "method": "끓이기", "protein": "가공육", "cuisine": "서양식", "level": "초급", "onePan": false}, // 감자 양파 크림수프
+  R089: {"form": "리조또", "taste": [0, 1, 0, 3, 3, 3], "sauces": ["크림"], "method": "끓이기", "protein": "채소", "cuisine": "이탈리아식", "level": "중급", "onePan": false}, // 양송이 당근 크림리조또
+  R090: {"form": "덮밥", "taste": [0, 1, 0, 1, 3, 1], "sauces": ["간장"], "method": "볶기", "protein": "생선", "cuisine": "한식", "level": "초급", "onePan": true}, // 참치 양배추 덮밥
+  R091: {"form": "찌개", "taste": [2, 1, 2, 1, 3, 1], "sauces": ["김치", "고추장"], "method": "끓이기", "protein": "생선", "cuisine": "한식", "level": "초급", "onePan": false}, // 참치 감자 김치짜글이
+  R092: {"form": "볶음밥", "taste": [1, 1, 2, 1, 3, 2], "sauces": ["김치", "간장"], "method": "볶기", "protein": "생선", "cuisine": "한식", "level": "초급", "onePan": true}, // 참치 김치 볶음밥
+  R093: {"form": "비빔밥", "taste": [2, 1, 0, 2, 3, 2], "sauces": ["고추장", "참기름"], "method": "비비기", "protein": "생선", "cuisine": "한식", "level": "중급", "onePan": false}, // 참치 두부 비빔밥
+  R094: {"form": "파스타", "taste": [0, 1, 2, 1, 3, 1], "sauces": ["토마토"], "method": "끓이기", "protein": "생선", "cuisine": "이탈리아식", "level": "초급", "onePan": false}, // 참치 양파 토마토파스타
+  R095: {"form": "국밥", "taste": [0, 1, 0, 1, 3, 1], "sauces": ["된장"], "method": "끓이기", "protein": "생선", "cuisine": "한식", "level": "초급", "onePan": false}, // 참치 애호박 된장국밥
+  R096: {"form": "국물면", "taste": [0, 1, 2, 1, 2, 1], "sauces": ["토마토", "국간장"], "method": "끓이기", "protein": "해산물", "cuisine": "중식", "level": "초급", "onePan": false}, // 토마토달걀 국수 (새우)
+  R097: {"form": "덮밥", "taste": [0, 1, 1, 1, 3, 1], "sauces": ["토마토", "굴소스"], "method": "조리기", "protein": "두부", "cuisine": "중식", "level": "초급", "onePan": true}, // 토마토 두부 덮밥
+  R098: {"form": "덮밥", "taste": [0, 1, 0, 1, 3, 1], "sauces": ["간장"], "method": "조리기", "protein": "달걀", "cuisine": "일식", "level": "초급", "onePan": true}, // 양송이 달걀 간장덮밥
+  R099: {"form": "전", "taste": [1, 0, 2, 1, 2, 2], "sauces": ["김치"], "method": "부치기", "protein": "달걀", "cuisine": "한식", "level": "초급", "onePan": true}, // 김치 양배추 부침개
+  R100: {"form": "샌드위치", "taste": [0, 1, 1, 2, 3, 2], "sauces": ["마요"], "method": "비비기", "protein": "달걀", "cuisine": "서양식", "level": "중급", "onePan": false}, // 감자 당근 달걀 샌드위치
+};
+const mealProfiles=R.map(r=>profiles[r.id]);
+const weights={form:45,taste:20,sauces:15,method:10,cuisine:5,protein:5};
+const pairScores=R.map(()=>new Map());
+function pairPenalty(i,j){
+  const cache=pairScores[Math.max(i,j)];
+  const key=Math.min(i,j);
+  if(cache.has(key)) return cache.get(key);
+  const a=mealProfiles[i], b=mealProfiles[j];
+  let distance=0;
+  for(let k=0;k<a.taste.length;k++) distance+=Math.abs(a.taste[k]-b.taste[k]);
+  const shared=a.sauces.filter(sauce=>b.sauces.includes(sauce)).length;
+  const score=weights.form*Number(a.form===b.form)
+    + weights.taste*(1-distance/18)
+    + weights.sauces*shared/(a.sauces.length+b.sauces.length-shared)
+    + weights.method*Number(a.method===b.method)
+    + weights.cuisine*Number(a.cuisine===b.cuisine)
+    + weights.protein*Number(a.protein===b.protein);
+  cache.set(key,score);
+  return score;
+}
+
+function formPairs(ids){
+  let count=0;
+  for(let i=0;i<ids.length;i++){
+    for(let j=0;j<i;j++) if(mealProfiles[ids[i]].form===mealProfiles[ids[j]].form) count++;
+  }
+  return count;
+}
+
 function repeatPenalty(ids){
+  let penalty=0;
+  for(let i=0;i<ids.length;i++){
+    for(let j=0;j<i;j++) penalty+=pairPenalty(ids[i],ids[j]);
+  }
+  return penalty;
+}
+
+// Keep the original broad categories during pruning so price and usage candidates survive.
+function coarsePenalty(ids){
   let penalty=0;
   for(let i=0;i<ids.length;i++){
     const a=R[ids[i]];
@@ -2454,10 +2597,10 @@ function repeatPenalty(ids){
   return penalty;
 }
 
-function rankDiverse(candidates,reference=candidates[0]){
+function rankDiverse(candidates,reference=candidates[0],penalty=repeatPenalty){
   return candidates
     .filter(candidate=>similarEfficiency(candidate,reference))
-    .map(candidate=>({candidate,penalty:repeatPenalty(candidate.ids)}))
+    .map(candidate=>({candidate,penalty:penalty(candidate.ids)}))
     .sort((a,b)=>a.penalty-b.penalty || compare(a.candidate,b.candidate));
 }
 
@@ -2476,29 +2619,50 @@ function chooseRecommendation(candidates,reference=candidates[0]){
       if(meal.mainCost<choice.mainCost || (meal.mainCost===choice.mainCost && compare(meal,choice)<0))
         choice=meal;
     }
-    if(choice!==reference) return {...choice,efficiencyReference:reference.ids};
-    const tied=candidates.filter(meal=>meal.mainCost===reference.mainCost &&
+    if(choice!==reference){
+      const savings=candidates.filter(meal=>meal.mainCost===choice.mainCost && savesBoth(meal,reference));
+      const best=rankDiverse(savings,choice)[0].candidate;
+      choice={...best,efficiencyReference:reference.ids};
+    }else{
+      const tied=candidates.filter(meal=>meal.mainCost===reference.mainCost &&
       unusedPurchases(meal)===unusedPurchases(reference) && useRate(meal)===useRate(reference));
-    choice=rankDiverse(tied,reference)[0].candidate;
+      choice=rankDiverse(tied,reference)[0].candidate;
+    }
   }else{
-    choice=rankDiverse(candidates,reference)[0].candidate;
+    const ranked=rankDiverse(candidates,reference);
+    const baseline=rankDiverse(candidates,reference,coarsePenalty)[0].candidate;
+    const maxPairs=formPairs(baseline.ids);
+    // At the same price, only trade usage for fewer repeated forms.
+    choice=ranked.find(({candidate})=>{
+      const pairs=formPairs(candidate.ids);
+      return pairs<maxPairs || (pairs===maxPairs && useRate(candidate)>=useRate(baseline));
+    }).candidate;
   }
   if(choice!==reference && repeatPenalty(choice.ids)<repeatPenalty(reference.ids))
-    return {...choice,efficiencyReference:reference.ids};
+    choice={...choice,efficiencyReference:reference.ids};
 
   const repeats=repeatPenalty(choice.ids);
-  const alternatives=candidates
-    .filter(candidate=>optimizationNeedsPurchase(candidate)===optimizationNeedsPurchase(choice)
-      && Boolean(candidate.purchased)===Boolean(choice.purchased)
-      && repeatPenalty(candidate.ids)<repeats)
-    .map(candidate=>{
-      const avoided=repeats-repeatPenalty(candidate.ids);
-      const cost=Math.max(0,optimizationCost(candidate)-optimizationCost(choice))/diversityBudget[mode];
-      const rate=Math.max(0,useRate(choice)-useRate(candidate))/diversityRateLimit;
-      const waste=Math.max(0,unusedPurchases(candidate)-unusedPurchases(choice))/diversityWasteLimit;
-      return {candidate,tradeoff:(1+cost+rate+waste)/avoided};
-    }).sort((a,b)=>a.tradeoff-b.tradeoff || compare(a.candidate,b.candidate));
-  return alternatives.length ? {...choice,variedAlternative:alternatives[0].candidate.ids} : choice;
+  const pairs=formPairs(choice.ids);
+  let alternative;
+  let bestTradeoff=Infinity;
+  for(const candidate of candidates){
+    if(optimizationNeedsPurchase(candidate)!==optimizationNeedsPurchase(choice)
+      || Boolean(candidate.purchased)!==Boolean(choice.purchased)) continue;
+    const avoided=repeats-repeatPenalty(candidate.ids);
+    if(avoided<=0) continue;
+    const candidatePairs=formPairs(candidate.ids);
+    // Three matching dishes make three pairs. Prefer an alternative with at most two of a kind.
+    if(pairs>=3 ? candidatePairs>=3 : candidatePairs>pairs) continue;
+    const cost=Math.max(0,optimizationCost(candidate)-optimizationCost(choice))/diversityBudget[mode];
+    const rate=Math.max(0,useRate(choice)-useRate(candidate))/diversityRateLimit;
+    const waste=Math.max(0,unusedPurchases(candidate)-unusedPurchases(choice))/diversityWasteLimit;
+    const tradeoff=(1+cost+rate+waste)/avoided;
+    if(tradeoff<bestTradeoff || (tradeoff===bestTradeoff && compare(candidate,alternative)<0)){
+      bestTradeoff=tradeoff;
+      alternative=candidate;
+    }
+  }
+  return alternative ? {...choice,variedAlternative:alternative.ids} : choice;
 }
 
 function compareMeals(a,b,priority) {
@@ -2594,8 +2758,7 @@ function findRecommendation(count,fixed,score,incumbent){
   if(current) efficient.unshift(current);
   efficient.sort(compare);
   const reference=efficient[0];
-  if(!repeatPenalty(reference.ids))
-    return mode==='cost' ? reference : chooseRecommendation(efficient,reference);
+  if(!coarsePenalty(reference.ids)) return chooseRecommendation(efficient,reference);
   const varied=searchBeam(count,fixed,score,cheap,true);
   const finalists=[...efficient,...varied];
   return chooseRecommendation(finalists.sort(compare));
@@ -2624,10 +2787,20 @@ function searchBeam(count,fixed,score,cheap,includeVariety){
     const byWaste=[...byPreference].sort((a,b)=>unusedPurchases(a)-unusedPurchases(b) || compare(a,b));
 
     beam=[...new Set([...byPreference.slice(0,40),...byCost.slice(0,20),...byWaste.slice(0,20),...byPreference])].slice(0,beamWidth);
-    if(includeVariety) beam=[...new Set([...beam,...rankDiverse(byPreference).slice(0,16).map(({candidate})=>candidate)])];
+    if(includeVariety) beam=[...new Set([...beam,...rankDiverse(byPreference,byPreference[0],coarsePenalty).slice(0,16).map(({candidate})=>candidate)])];
   }
   return beam;
 }
+function recipeTags(r){
+  const p=profiles[r.id];
+  const [heat,sweet,sour,nutty,umami,rich]=p.taste;
+  const flavor=heat>=2 ? '매콤' : rich===3 ? '진한 크림맛' : sour>=2 ? '새콤'
+    : sweet>=2 ? '달콤짭짤' : nutty>=2 ? '고소' : umami===3 ? '감칠맛' : '담백';
+  const tags=[p.cuisine,flavor,p.level];
+  if(p.onePan) tags.push('원팬');
+  return tags.map(tag=>`<span class="tag">${tag}</span>`).join(' ');
+}
+
 function recipe(r){
   const amount=({ingredient,grams})=>{
     if(ingredient==='물') return `물 ${grams}mL`;
@@ -2646,6 +2819,7 @@ function recipe(r){
     <small>참고 자료 <a href="${r.source.url}" target="_blank" rel="noopener noreferrer">${r.source.title}</a></small>
   ` : `<p>${r.method}</p>`;
   return `<div class="recipe-content">
+    <div class="recipe-tags">${recipeTags(r)}</div>
     <p class="muted">${r.servings}인분 · 약 ${r.minutes}분${precookedRice && r.steps && !r.cooksRice ? ' (밥 짓는 시간 제외)' : ''} · ${r.steps ? '분량·조리법 문헌 검토 · 실제 조리 확인 전' : '레시피 초안'}</p>
     <p><b>주재료</b> ${r.ingredients.map(amount).join(' · ')}</p>
     <p><b>기본 재료</b> ${r.pantry.map(amount).join(' · ')}</p>
@@ -3110,7 +3284,7 @@ function planDifferences(current,reference){
   ].filter(Boolean).join(' · ');
 }
 
-function diversityNote(current){
+function recommendationReason(current){
   if(efficiencyReference){
     const reference=evaluate(efficiencyReference);
     if(mode==='waste' && savesBoth(current,reference)){
@@ -3124,10 +3298,19 @@ function diversityNote(current){
       return `<p class="muted diversity-note">요리 형태와 맛이 덜 겹치도록 골랐어요.${changes ? ` 효율 우선 조합 대비 ${changes}` : ''}</p>`;
     }
   }
+  return '';
+}
+
+function diversityNote(current){
+  return recommendationReason(current)+alternativeNote(current);
+}
+
+function alternativeNote(current){
   if(!variedAlternative) return '';
   const alternative=evaluate(variedAlternative);
   const changes=planDifferences(alternative,current);
-  return `<details class="diversity-note"><summary>덜 비슷한 조합 보기</summary>
+  const title=formPairs(current.ids)>=3 ? '같은 요리 형태를 두 끼 이하로 줄이기' : '덜 비슷한 조합 보기';
+  return `<details class="diversity-note"><summary>${title}</summary>
     <p>${alternative.ids.map(id=>R[id].name).join(' → ')}</p>
     <p class="muted">${changes ? `현재 식단 대비 ${changes}` : '현재 식단과 예상 비용·소진율·잔량이 같아요.'}</p>
     <button type="button" onclick="applyVariedAlternative()">이 조합으로 바꾸기</button>
