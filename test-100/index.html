@@ -2309,7 +2309,7 @@ function read(){
       products.push({grams:fallbackGrams,price:fallbackPrice,label:'포장량 추정'});
     }
     return {n,h:Math.max(0,Math.round(Number($('h'+i).value)||0)),products,customGrams:grams,custom,
-      packRows:{waste:new Map(),cost:new Map()}};
+      packRows:{waste:new Map(),cost:new Map(),costFrozen:new Map(),diced:new Map(),halfMoon:new Map()}};
   });
   refreshPantryProducts();
 }
@@ -2336,22 +2336,50 @@ function compareFresh(a,b){
   return membership==='wow' ? Number(b.delivery==='fresh')-Number(a.delivery==='fresh') : 0;
 }
 
-function choosePack(item, used, selection) {
+// Frozen vegetables are pre-cut. Every dish sharing the pack must accept that cut.
+const dicedRecipes={
+  감자:new Set(['R010','R032','R039','R045','R048','R062','R064','R077','R087','R088','R100']),
+  당근:new Set(['R010','R013','R035','R043','R048','R049','R056','R062','R065','R075','R078','R086','R089','R100']),
+  애호박:new Set(['R050','R052'])
+};
+const halfMoonRecipes=new Set(['R004','R021','R051','R053','R054','R076','R095']);
+const slicedExceptions={
+  대파:new Set(['R034','R067']),
+  양파:new Set(['R034','R036','R081','R099','R100'])
+};
+function packPolicy(name,ids,index){
+  if(mode!=='cost') return 'waste';
+  const exceptions=slicedExceptions[name];
+  const diced=dicedRecipes[name];
+  if(!exceptions && !diced) return 'costFrozen';
+  const accepts=rule=>ids.every(id=>!vectors[id][index] || rule.has(R[id].id));
+  if(exceptions) return ids.some(id=>vectors[id][index] && exceptions.has(R[id].id)) ? 'cost' : 'costFrozen';
+  if(accepts(diced)) return 'diced';
+  if(name==='애호박' && accepts(halfMoonRecipes)) return 'halfMoon';
+  return 'cost';
+}
+
+function choosePack(item, used, selection, policy) {
   const rowFor=(product,minUnits=0)=>productPurchaseRow(item.n,item.h,used,product,minUnits);
   if(selection) return rowFor(selection,1);
   // read() replaces the item when membership, stock or package settings change.
   // Explicit selections bypass this cache. Cached rows are read-only.
-  const cache=item.packRows[mode];
-  if(!cache.has(used)) cache.set(used,automaticPack(item,rowFor));
+  const cache=item.packRows[policy];
+  if(!cache.has(used)) cache.set(used,automaticPack(item,rowFor,policy));
   return cache.get(used);
 }
 
-function automaticPack(item,rowFor){
+function automaticPack(item,rowFor,policy){
   if(item.custom) return rowFor(item.products.find(p=>p.grams===item.customGrams));
   const confirmed=item.products.filter(product=>product.delivery);
   const eligible=confirmed.length ? confirmed : item.products;
-  const nonFrozen=eligible.filter(product=>product.preparation!=='frozen');
-  return (nonFrozen.length?nonFrozen:eligible).map(product=>rowFor(product)).reduce((best,row)=>{
+  const suitable=eligible.filter(product=>{
+    if(product.preparation!=='frozen' || policy==='costFrozen') return true;
+    if(policy==='diced') return product.form==='깍둑썰기';
+    if(policy==='halfMoon') return product.form==='반달 썰기';
+    return false;
+  });
+  return (suitable.length?suitable:eligible).map(product=>rowFor(product)).reduce((best,row)=>{
     const order=mode==='cost' ? row.c-best.c || row.l-best.l : row.l-best.l || row.c-best.c;
     return (order || compareFresh(row.product,best.product) || comparePopularity(row.product,best.product))<0 ? row : best;
   });
@@ -2365,7 +2393,7 @@ function evaluate(ids, reserves=reservedNames, selections=selectedPacks, include
     let u = 0;
     for (const id of ids) u += vectors[id][i];
     if (!u) continue;
-    const row = choosePack(cfg[i],u,selections.get(n));
+    const row = choosePack(cfg[i],u,selections.get(n),packPolicy(n,ids,i));
     rows.push(row);
     mainCost += row.c;
     knownShipping += row.shipping??0;
@@ -2392,6 +2420,7 @@ const ingredientIndex = names.map((_,i)=>mealIDs
 const unusedPurchases = meal => meal.purchased-meal.usedFromPurchase;
 const useRate = meal => meal.usedFromPurchase/(meal.purchased||1);
 const diversityRateLimit = 0.04;
+const savingRateLimit = 0.02;
 const diversityWasteLimit = 100;
 const diversityBudget = {waste:2500,cost:500};
 const optimizationCost = meal => mode==='cost' ? meal.mainCost : meal.cost;
@@ -2426,8 +2455,28 @@ function rankDiverse(candidates,reference=candidates[0]){
     .sort((a,b)=>a.penalty-b.penalty || compare(a.candidate,b.candidate));
 }
 
+function savesBoth(meal,reference){
+  return meal.purchased>0 && meal.mainCost<reference.mainCost && unusedPurchases(meal)<unusedPurchases(reference)
+    && useRate(meal)+savingRateLimit+1e-9>=useRate(reference);
+}
+
 function chooseRecommendation(candidates,reference=candidates[0]){
-  const choice=rankDiverse(candidates,reference)[0].candidate;
+  let choice;
+  if(mode==='waste'){
+    // Apply the tolerance once, always against the highest rate in the search.
+    choice=reference;
+    for(const meal of candidates){
+      if(!savesBoth(meal,reference)) continue;
+      if(meal.mainCost<choice.mainCost || (meal.mainCost===choice.mainCost && compare(meal,choice)<0))
+        choice=meal;
+    }
+    if(choice!==reference) return {...choice,efficiencyReference:reference.ids};
+    const tied=candidates.filter(meal=>meal.mainCost===reference.mainCost &&
+      unusedPurchases(meal)===unusedPurchases(reference) && useRate(meal)===useRate(reference));
+    choice=rankDiverse(tied,reference)[0].candidate;
+  }else{
+    choice=rankDiverse(candidates,reference)[0].candidate;
+  }
   if(choice!==reference && repeatPenalty(choice.ids)<repeatPenalty(reference.ids))
     return {...choice,efficiencyReference:reference.ids};
 
@@ -2539,10 +2588,11 @@ function findRecommendation(count,fixed,score,incumbent){
   if(current) efficient.unshift(current);
   efficient.sort(compare);
   const reference=efficient[0];
-  if(!repeatPenalty(reference.ids)) return reference;
+  if(!repeatPenalty(reference.ids))
+    return mode==='cost' ? reference : chooseRecommendation(efficient,reference);
   const varied=searchBeam(count,fixed,score,cheap,true);
   const finalists=[...efficient,...varied];
-  return mode==='cost' ? chooseRecommendation(finalists.sort(compare)) : chooseRecommendation(finalists,reference);
+  return chooseRecommendation(finalists.sort(compare));
 }
 
 function searchBeam(count,fixed,score,cheap,includeVariety){
@@ -3057,6 +3107,12 @@ function planDifferences(current,reference){
 function diversityNote(current){
   if(efficiencyReference){
     const reference=evaluate(efficiencyReference);
+    if(mode==='waste' && savesBoth(current,reference)){
+      const drop=((useRate(reference)-useRate(current))*100).toFixed(1);
+      const saved=(reference.mainCost-current.mainCost).toLocaleString();
+      const grams=unusedPurchases(reference)-unusedPurchases(current);
+      return `<p class="muted diversity-note">최고 소진율 조합보다 소진율은 ${drop}%p 낮고, 주재료비는 ${saved}원 절약하며 ${grams}g 덜 남아요.</p>`;
+    }
     if(similarEfficiency(current,reference) && repeatPenalty(current.ids)<repeatPenalty(reference.ids)){
       const changes=planDifferences(current,reference);
       return `<p class="muted diversity-note">요리 형태와 맛이 덜 겹치도록 골랐어요.${changes ? ` 효율 우선 조합 대비 ${changes}` : ''}</p>`;
