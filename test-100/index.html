@@ -2289,7 +2289,9 @@ $('inputs').innerHTML=names.map((n,i)=>{
   savedAmounts.set(n,held);
   return `<div class="item"><span>${n}</span><input id="h${i}" aria-label="${n} 보유량" type="number" min="0" max="100000" value="${held}"><input id="p${i}" aria-label="${n} 판매량" type="number" min="1" value="${pack.grams}"><input id="c${i}" aria-label="${n} 가격" type="number" min="0" value="${pack.price}"></div>`;
 }).join('');
+let lastRecommendation;
 function read(){
+  lastRecommendation=undefined;
   mode=$('mode').value;
   cfg=names.map((n,i)=>{
     const base=defaultPack(n);
@@ -2306,7 +2308,8 @@ function read(){
       const [fallbackGrams,fallbackPrice]=packs[n];
       products.push({grams:fallbackGrams,price:fallbackPrice,label:'포장량 추정'});
     }
-    return {n,h:Math.max(0,Math.round(Number($('h'+i).value)||0)),products,customGrams:grams,custom};
+    return {n,h:Math.max(0,Math.round(Number($('h'+i).value)||0)),products,customGrams:grams,custom,
+      packRows:{waste:new Map(),cost:new Map()}};
   });
   refreshPantryProducts();
 }
@@ -2336,6 +2339,14 @@ function compareFresh(a,b){
 function choosePack(item, used, selection) {
   const rowFor=(product,minUnits=0)=>productPurchaseRow(item.n,item.h,used,product,minUnits);
   if(selection) return rowFor(selection,1);
+  // read() replaces the item when membership, stock or package settings change.
+  // Explicit selections bypass this cache. Cached rows are read-only.
+  const cache=item.packRows[mode];
+  if(!cache.has(used)) cache.set(used,automaticPack(item,rowFor));
+  return cache.get(used);
+}
+
+function automaticPack(item,rowFor){
   if(item.custom) return rowFor(item.products.find(p=>p.grams===item.customGrams));
   const confirmed=item.products.filter(product=>product.delivery);
   const eligible=confirmed.length ? confirmed : item.products;
@@ -2345,7 +2356,7 @@ function choosePack(item, used, selection) {
     return (order || compareFresh(row.product,best.product) || comparePopularity(row.product,best.product))<0 ? row : best;
   });
 }
-function evaluate(ids, reserves=reservedNames, selections=selectedPacks) {
+function evaluate(ids, reserves=reservedNames, selections=selectedPacks, includePantry=true) {
   const rows = [];
   let mainCost = 0, knownShipping = 0, left = 0, reserved = 0;
   let purchased = 0, usedFromPurchase = 0, reservedFromPurchase = 0;
@@ -2368,7 +2379,7 @@ function evaluate(ids, reserves=reservedNames, selections=selectedPacks) {
       reservedFromPurchase += bought - usedNew;
     }
   }
-  const pantry=pantryBill(ids);
+  const pantry=includePantry ? pantryBill(ids) : {cost:0,needsPurchase:false};
   return {ids:[...ids],rows,cost:mainCost+pantry.cost,mainCost,knownShipping,left,reserved,
     hasPurchases:purchased>0 || pantry.needsPurchase,purchased,usedFromPurchase,reservedFromPurchase};
 }
@@ -2493,9 +2504,16 @@ function recipeCandidates(state, cheap, evaluatePlan, excluded=[], includeVariet
 }
 
 function optimize(count,fixed,reserves=reservedNames,selections=selectedPacks,incumbent) {
+  // Basic ingredients do not affect any cost-mode ranking, including diversity.
+  const score=ids=>evaluate(ids,reserves,selections,mode!=='cost');
+  const best=findRecommendation(count,fixed,score,incumbent);
+  if(mode==='cost') return {...best,...evaluate(best.ids,reserves,selections)};
+  return best;
+}
+
+function findRecommendation(count,fixed,score,incumbent){
   const pool=mealIDs.filter(id=>!fixed.includes(id));
   const slots=count-fixed.length;
-  const score=ids=>evaluate(ids,reserves,selections);
   let combinations=1;
   for(let i=0;i<slots;i++) combinations=combinations*(pool.length-i)/(i+1);
   const current=incumbent ? score(incumbent) : null;
@@ -2699,12 +2717,18 @@ $('result').addEventListener('change', event => {
 });
 function fixedMenuRecommendation() {
   const fixed = plan.filter((_,j) => locked[j]);
+  // Reserves change the displayed totals, never the ordering of meals.
+  const key=JSON.stringify([plan,locked,mode,[...selectedPacks],[...pantryOwned]]);
+  if(lastRecommendation?.key===key) return lastRecommendation.result;
   const best = optimize(plan.length,fixed,reservedNames,selectedPacks,plan);
   const align=ids=>{
     const rest=ids.filter(id=>!fixed.includes(id));
     return plan.map((id,j)=>locked[j] ? id : rest.shift());
   };
-  return {...best,ids:align(best.ids),variedAlternative:best.variedAlternative && align(best.variedAlternative)};
+  const result={ids:align(best.ids),efficiencyReference:best.efficiencyReference,
+    variedAlternative:best.variedAlternative && align(best.variedAlternative)};
+  lastRecommendation={key,result};
+  return result;
 }
 
 function renderProductComparison(current) {
@@ -3125,7 +3149,7 @@ function alternatives(j){
   if(locked[j]) return;
   const old=evaluate(plan);
   const fixed=plan.filter((_,k)=>k<j||locked[k]);
-  const score=ids=>evaluate(ids,emptyReserves,emptyPacks);
+  const score=ids=>evaluate(ids,emptyReserves,emptyPacks,mode!=='cost');
   const cheap=mealIDs.map(id=>({id,score:score([id])}))
     .sort((a,b)=>compareMeals(a.score,b.score,'cost')).map(item=>item.id);
   const state=score(fixed);
