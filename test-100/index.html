@@ -161,7 +161,7 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
 </select>
 <p id="delivery-help" class="muted">회원 여부에 맞춰 장보기 상품을 추천해요.</p>
 </section><section><h2 id="search-heading" tabindex="-1">무엇을 먹고 싶어?</h2><div id="first-picker"></div>
-<input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section>
+<input type="hidden" id="first"><label for="meal-count">몇 끼를 계획할까요?</label><select id="meal-count"><option value="3">3끼</option><option value="4">4끼</option><option value="5">5끼</option></select><label for="mode">최적화 우선순위</label><select id="mode"><option value="waste">새로 산 주재료 최대한 쓰기</option><option value="cost">주재료 비용 줄이기</option></select><label class="cooking-checkbox" hidden><input id="frozen-search" type="checkbox" checked>냉동 상품도 가격 비교에 포함</label><details><summary style="margin-top:15px">보유 재료 및 상품 용량 설정</summary><p class="muted">재료별 보유량, 포장 무게와 예상 가격을 바꿀 수 있어요.</p><div class="item"><b>재료</b><b>보유 g</b><b>판매 g</b><b>가격 원</b></div><div id="inputs"></div></details><button class="primary" id="go" disabled>레시피 확인하기</button></section>
 <section class="theme-picker" aria-labelledby="theme-picker-title">
   <h2 id="theme-picker-title">테마로 고르기</h2>
   <div class="theme-grid" id="theme-grid"></div>
@@ -176,6 +176,8 @@ label.pantry-row{display:flex;align-items:center;justify-content:space-between;g
         <button type="button" id="priority-waste" aria-pressed="true" onclick="changePriority('waste')">주재료 소진</button>
         <button type="button" id="priority-cost" aria-pressed="false" onclick="changePriority('cost')">주재료 비용 최소</button>
       </div>
+      <label class="cooking-checkbox" hidden><input id="frozen-recipes" type="checkbox" checked>냉동 상품도 가격 비교에 포함</label>
+      <div id="frozen-notice" class="muted" hidden></div>
       <div id="recipe-summary" aria-live="polite"></div>
       <div class="purchase-cost" aria-live="polite"><strong>예상 장보기 비용</strong><b id="recipe-cost-breakdown"></b></div>
       <p class="muted shopping-subtotal" id="recipe-shipping-note"></p>
@@ -2290,6 +2292,9 @@ $('inputs').innerHTML=names.map((n,i)=>{
   return `<div class="item"><span>${n}</span><input id="h${i}" aria-label="${n} 보유량" type="number" min="0" max="100000" value="${held}"><input id="p${i}" aria-label="${n} 판매량" type="number" min="1" value="${pack.grams}"><input id="c${i}" aria-label="${n} 가격" type="number" min="0" value="${pack.price}"></div>`;
 }).join('');
 let lastRecommendation;
+const frozenKey='left.compare-frozen';
+let compareFrozen=true;
+try { compareFrozen=localStorage.getItem(frozenKey)!=='false'; } catch {}
 function read(){
   lastRecommendation=undefined;
   mode=$('mode').value;
@@ -2349,6 +2354,7 @@ const slicedExceptions={
 };
 function packPolicy(name,ids,index){
   if(mode!=='cost') return 'waste';
+  if(!compareFrozen) return 'cost';
   const exceptions=slicedExceptions[name];
   const diced=dicedRecipes[name];
   if(!exceptions && !diced) return 'costFrozen';
@@ -2768,7 +2774,7 @@ $('result').addEventListener('change', event => {
 function fixedMenuRecommendation() {
   const fixed = plan.filter((_,j) => locked[j]);
   // Reserves change the displayed totals, never the ordering of meals.
-  const key=JSON.stringify([plan,locked,mode,[...selectedPacks],[...pantryOwned]]);
+  const key=JSON.stringify([plan,locked,mode,compareFrozen,[...selectedPacks],[...pantryOwned]]);
   if(lastRecommendation?.key===key) return lastRecommendation.result;
   const best = optimize(plan.length,fixed,reservedNames,selectedPacks,plan);
   const align=ids=>{
@@ -3155,6 +3161,12 @@ function render(resetComparisons=false){
   $('recipe-cost-breakdown').textContent=costBreakdown;
   $('recipe-shipping-note').textContent=shippingNote;
   $('recipe-product-prices').innerHTML=renderRecipePrices(e,pantry);
+  syncFrozenControls();
+  const frozenItems=mode==='cost' && !compareFrozen
+    ? e.rows.filter(row=>row.units && row.product.preparation==='frozen').map(row=>row.n) : [];
+  $('frozen-notice').hidden=!frozenItems.length;
+  $('frozen-notice').textContent=frozenItems.length
+    ? frozenItems.join(', ')+'은 직접 지정한 상품이거나 냉동 상품만 있어 냉동으로 계산했어요.' : '';
   $('priority-waste').setAttribute('aria-pressed',String(mode==='waste'));
   $('priority-cost').setAttribute('aria-pressed',String(mode==='cost'));
   $('cart-summary').innerHTML=purchaseSummary;
@@ -3242,6 +3254,25 @@ function changePriority(priority){
   reopt();
 }
 
+function syncFrozenControls(){
+  $('frozen-search').parentElement.hidden=$('mode').value!=='cost';
+  $('frozen-recipes').parentElement.hidden=mode!=='cost';
+  $('frozen-search').checked=$('frozen-recipes').checked=compareFrozen;
+}
+$('mode').addEventListener('change',syncFrozenControls);
+for(const id of ['frozen-search','frozen-recipes']){
+  $(id).addEventListener('change',event=>{
+    compareFrozen=event.target.checked;
+    try { localStorage.setItem(frozenKey,String(compareFrozen)); } catch {}
+    syncFrozenControls();
+    if(plan.length && mode==='cost'){
+      secondMenuChange='';
+      reopt();
+    }
+  });
+}
+syncFrozenControls();
+
 const mealSteps=['search','recipes','cart'];
 let mealStep='search';
 function openMealStep(step,push=true){
@@ -3254,6 +3285,7 @@ function openMealStep(step,push=true){
     else $(id+'-step').removeAttribute('aria-current');
   }
   $('cart-footnote').hidden=step!=='cart';
+  syncFrozenControls();
   const heading=$(step+'-heading');
   heading.focus({preventScroll:true});
   heading.scrollIntoView({block:'center'});
